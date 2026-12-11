@@ -1,0 +1,1981 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>MaintStep – Digitale Wartung Schritt für Schritt (Live-Demo)</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e8f1f5;background:#0b1420;--navy:#101d2c;--green:#00c7a0;--line:#26394a;--muted:#9aafbd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0b1420;color:#e8f1f5}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:700;touch-action:manipulation;min-height:44px}button:disabled{opacity:.45;cursor:not-allowed}button svg{pointer-events:none}
+.primary{background:linear-gradient(110deg,#00b894,#00a9c7);color:#04251f;box-shadow:0 5px 16px #00b89433}
+.secondary{background:#26394a;color:#dcebf2;border:1px solid #3b5365}.danger{background:#4a292d;color:#ffc3c4}.ghost{background:transparent;color:#42e6c4;padding:8px}
+.demo-topbar{background:#071019;border-bottom:1px solid #243b4d;padding:8px 16px;font-size:12px;color:#bfe0ea}
+.demo-topbar-in{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.demo-topbar strong{color:#55f2d0}
+.demo-reset-btn{min-height:32px;padding:5px 10px;font-size:11.5px;background:#182b3c;color:#d6eef5;border:1px solid #325066;border-radius:8px}
+header{background:linear-gradient(110deg,#101d2c,#142b3b 65%,#073e3b);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;border-bottom:1px solid #294354}
+.head{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-size:12px;color:#a9c4d1;margin-top:3px}
+nav{background:#111f2d;border-bottom:1px solid #2a4051;position:sticky;top:68px;z-index:4}.navin{max-width:1100px;margin:auto;display:flex;gap:6px;padding:8px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{background:transparent;color:#a9bfcb;white-space:nowrap}nav button.active{background:#073f3d;color:#55f2d0;box-shadow:inset 0 0 0 1px #087c70}
+main{max-width:1100px;margin:auto;padding:16px 12px 54px}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{background:linear-gradient(145deg,#172635,#142230);border:1px solid #2a4051;border-radius:15px;padding:16px;box-shadow:0 8px 26px #0002;color:#e8f1f5}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}.muted,.stat,.eyebrow{color:#9aafbd}.muted{font-size:13px;line-height:1.5}.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:800}.stat{font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}.pill{font-size:11px;font-weight:800;border-radius:99px;padding:5px 9px;background:#26394a;color:#c8d9e2}.ok{background:#123e37;color:#72f0c8}.warn{background:#493b22;color:#ffda86}.bad{background:#4a292d;color:#ffaaaa}
+label{display:block;font-size:12px;font-weight:750;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #344c5e;border-radius:9px;background:#0e1a27;color:#eaf5f8;font-size:16px}textarea{min-height:76px;resize:vertical}.field{min-width:0}
+.progress{height:8px;background:#26394a;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;background:linear-gradient(90deg,#00b894,#7cf36c);width:0}
+.list{display:grid;gap:8px}.item{padding:11px;border:1px solid #30485a;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#142332;flex-wrap:wrap}.item small{display:block;color:#9aafbd;margin-top:3px}
+.step-title{font-size:23px;line-height:1.25;margin:8px 0 12px}
+.instruction-box{background:#112232;border:1px solid #2b465b;border-left:4px solid #00c7a0;border-radius:12px;padding:14px;margin:12px 0}
+body.teamlead-workspace .instruction-box{background:#f5f9fb;border-color:#d4e2ea;border-left-color:#167b64}
+.instruction-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#62ebd8;margin-bottom:6px;display:block}
+body.teamlead-workspace .instruction-label{color:#167b64}
+.instruction{font-size:16px;line-height:1.58;margin:0}
+.hint-card{background:#342b16;border:1px solid #7d6629;border-left:4px solid #ffbe3b;border-radius:12px;padding:12px 14px;margin:12px 0;color:#ffe9b0}
+body.teamlead-workspace .hint-card{background:#fff8e6;border-color:#ecd18a;border-left-color:#c98a00;color:#5c4200}
+.hint-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd269;margin-bottom:4px;display:block}
+body.teamlead-workspace .hint-label{color:#9a6700}
+.notice{padding:12px;border-radius:10px;background:#3d351f;border:1px solid #71602e;font-size:13px;line-height:1.5;color:#ffe7a8}
+.hidden{display:none!important}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}.qrlabel{border:1px dashed #9aaab4;border-radius:12px;padding:14px;text-align:center}.qrbox{min-height:130px;display:flex;align-items:center;justify-content:center}.footer{text-align:center;color:#8299a7;font-size:11px;padding:24px}
+video{width:100%;max-height:330px;background:#111;border-radius:12px}.stepnav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.step-overview-list{margin-top:12px;display:grid;gap:6px;max-height:280px;overflow-y:auto}
+.step-overview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid #2e4658;background:#12202e;cursor:pointer;text-align:left;width:100%;color:#e8f1f5}
+body.teamlead-workspace .step-overview-row{background:#f7fafc;border-color:#dce5ea;color:#20313d}
+.step-overview-row.is-current{border-color:#00c7a0;box-shadow:inset 0 0 0 1px #00c7a0}
+.tech-clean-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.qr-canvas{width:132px;height:132px;display:block;border-radius:8px;background:#fff;padding:6px}
+.undo-toast{margin-top:10px;padding:10px 12px;border-radius:10px;background:#103833;border:1px solid #237a6b;color:#9ef7dc;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+body.teamlead-workspace .undo-toast{background:#e7f6f1;border-color:#9dd6c5;color:#115e4b}
+.guide-photo-card{margin:12px 0;padding:12px;border-radius:12px;background:#0f1d2b;border:1px solid #2b475a}
+body.teamlead-workspace .guide-photo-card{background:#f3f8fa;border-color:#cfe0e8}
+.guide-photo-img{width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#09111a;display:block;margin-top:8px;cursor:zoom-in}
+.step-hero-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.step-area-badge{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:#0d3b42;color:#62ebd8}
+body.teamlead-workspace .step-area-badge{background:#e3f3ee;color:#126d58}
+.guide-thumb{width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #385366;display:block;margin-top:6px}
+.ampel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 4px}
+.ampel-btn{min-height:58px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid transparent}
+.ampel-ok{background:#12382f;color:#7bf2c8;border-color:#236c59}.ampel-ok.active{background:#00b894;color:#04251f;border-color:#7bf2c8;box-shadow:0 0 0 2px #00b89444}
+.ampel-defect{background:#472226;color:#ffb3b8;border-color:#8a3b44}.ampel-defect.active{background:#e04850;color:#fff;border-color:#ffc2c6;box-shadow:0 0 0 2px #e0485044}
+.ampel-na{background:#243442;color:#c3d4df;border-color:#425b6e}.ampel-na.active{background:#526d82;color:#fff;border-color:#98b2c4}
+.defect-banner{background:#3a1d22;border:1px solid #8a3b44;border-radius:12px;padding:12px;margin-bottom:14px;color:#ffd6d9}
+.defect-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.preset-chip{min-height:36px;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#2a3d4e;color:#e6f2f8;border:1px solid #426078}
+body.teamlead-workspace .preset-chip{background:#eef4f7;color:#1e3543;border-color:#c8d8e1}
+.preset-chip:hover{border-color:#ff8a93;color:#ffd4d7}
+body.teamlead-workspace .preset-chip:hover{border-color:#c4453a;color:#9b281e}
+.report-modal-backdrop{position:fixed;inset:0;background:#0009;z-index:80;display:grid;place-items:center;padding:14px;overflow-y:auto}
+.report-modal{width:min(100%,780px);max-height:90vh;overflow-y:auto;background:#162534;color:#eef6fa;border:1px solid #355064;border-radius:16px;padding:20px}
+.brandmark{display:flex;align-items:center;gap:11px}.brand-symbol{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#00e0b2,#00a7c7);display:grid;place-items:center}.brand-symbol svg{width:25px;height:25px}.brand-name{font-size:18px;font-weight:900;color:#f4fbff}.brand-name span{color:#00e0b2}
+.auth-screen{position:fixed;inset:0;z-index:50;overflow-y:auto;display:grid;place-items:center;padding:18px;background:linear-gradient(135deg,#07111d,#10263a 58%,#071d25);color:#fff}
+.auth-wrap{width:min(100%,480px);margin:auto}.auth-brand{justify-content:center;margin-bottom:20px}.auth-brand .brand-symbol{width:52px;height:52px;border-radius:16px}.auth-brand .brand-symbol svg{width:32px;height:32px}.auth-brand .brand-name{font-size:25px}
+.auth-card{background:#f4fafb;color:#102434;border-radius:22px;padding:22px;box-shadow:0 24px 80px #0008}
+.auth-card .eyebrow{color:#477080}.auth-card .muted{color:#536a77;margin-bottom:14px}.auth-submit{width:100%;margin-top:14px;padding:14px;font-size:16px}.auth-foot{text-align:center;color:#b7d4dc;font-size:11px;margin-top:14px}.role-chip{background:#0b4a43;color:#69f3d0;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:850}.logout-btn{background:#263f51;color:#eaf6f8;border:1px solid #426074}
+.demo-pill-badge{display:inline-block;background:#e6f4f0;color:#126b56;border:1px solid #bce0d6;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;margin-bottom:8px}
+body.teamlead-workspace{background:#f4f7f9;color:#20313d}
+body.teamlead-workspace header{background:#fff;color:#1c3442;border-bottom:1px solid #dce5ea}
+body.teamlead-workspace .tag{color:#71828c}body.teamlead-workspace .brand-name{color:#203744}body.teamlead-workspace .brand-name span{color:#12866e}body.teamlead-workspace .brand-symbol{background:#e3f3ee}body.teamlead-workspace .brand-symbol svg{stroke:#147d68}
+body.teamlead-workspace nav{background:#fff;border-bottom-color:#dce5ea}body.teamlead-workspace nav button{color:#536875}body.teamlead-workspace nav button.active{background:#e8f3ef;color:#146b56}
+body.teamlead-workspace main{color:#20313d}body.teamlead-workspace .card{background:#fff;color:#20313d;border:1px solid #dfe7eb;box-shadow:none}
+body.teamlead-workspace .muted,body.teamlead-workspace .stat,body.teamlead-workspace .eyebrow{color:#687b86}body.teamlead-workspace input,body.teamlead-workspace select,body.teamlead-workspace textarea{background:#fff;color:#20313d;border-color:#cbd7de}
+body.teamlead-workspace .primary{background:#167b64;color:#fff}body.teamlead-workspace .secondary{background:#edf2f4;color:#29414e;border:1px solid #d9e2e7}body.teamlead-workspace .ghost{color:#167b64}body.teamlead-workspace .danger{background:#fff0ed;color:#9b3325}
+body.teamlead-workspace .item{background:#fff;border-color:#e1e8ec}body.teamlead-workspace .item small{color:#687b86}body.teamlead-workspace .logout-btn{background:#edf2f4;color:#29414e;border-color:#d9e2e7}
+body.teamlead-workspace .defect-banner{background:#fff2f0;border-color:#efb3aa;color:#8b261d}
+body.teamlead-workspace .report-modal{background:#fff;color:#20313d;border-color:#d7e0e6}
+.due-overdue{background:#fff1ef;border-color:#efb3aa}.due-soon{background:#fff8e6;border-color:#ecd18a}.due-ok{}.due-row-meta{display:block;margin-top:3px;font-size:12px;color:#687b86}
+body:not(.teamlead-workspace) .due-overdue{background:#3a1d22;border-color:#8a3b44}
+.stat-card.stat-alert strong{color:#b33b30}
+.dashboard-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat-card{background:#fff;border:1px solid #dfe7eb;border-radius:14px;padding:14px}.stat-card strong{display:block;font-size:26px;margin:4px 0}
+.dashboard-columns{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}.quick-actions{display:grid;gap:8px;margin-top:12px}.quick-action{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:13px;border:1px solid #e1e8ec;border-radius:11px;background:#fff;color:#203744}.quick-icon{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#eaf4f0;color:#167b64;display:grid;place-items:center;font-size:20px}.quick-arrow{margin-left:auto}
+@media(min-width:760px){.dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-columns{grid-template-columns:1.2fr .8fr}}
+@media(max-width:700px){.span8,.span6,.span4{grid-column:span 12}.ampel-grid{grid-template-columns:1fr}}
+@media print{
+  header,nav,.no-print,.auth-screen,.report-modal-backdrop,.demo-topbar{display:none!important}
+  body,main,.card,.item{background:#fff!important;color:#000!important;border-color:#ccc!important;box-shadow:none!important}
+  .view{display:block!important}
+}
+
+.app-banner{margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid #2b4e63;background:#102334;color:#e6f4fa;font-size:13px;line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.app-banner.ok{background:#10382f;border-color:#267863;color:#8cf5cf}
+.app-banner.warn{background:#3d3017;border-color:#8a6b28;color:#ffe4a3}
+.app-banner.bad{background:#421f24;border-color:#8f3c46;color:#ffc4c8}
+body.teamlead-workspace .app-banner{background:#f2f7f9;border-color:#cfe0e8;color:#1e3442}
+body.teamlead-workspace .app-banner.ok{background:#e7f6f1;border-color:#9cd6c4;color:#12634e}
+body.teamlead-workspace .app-banner.warn{background:#fff8e6;border-color:#ecd18a;color:#664800}
+body.teamlead-workspace .app-banner.bad{background:#fff1ef;border-color:#efb3aa;color:#8b261d}
+.import-card{margin-top:14px;background:#112232;border:1px solid #2b4b61}
+body.teamlead-workspace .import-card{background:#f7fafc;border-color:#d8e3e9}
+.step-builder-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.step-builder-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.step-builder-summary{font-size:12px;color:#9aafbd}
+body.teamlead-workspace .step-builder-summary{color:#687b86}
+.confirm-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:10px;background:#3d2226;border:1px solid #8a3b44;color:#ffd4d7;font-size:13px}
+body.teamlead-workspace .confirm-inline{background:#fff1ef;border-color:#efb3aa;color:#8b261d}
+@media(max-width:700px){
+  .card{padding:14px}
+  .actions{gap:8px}
+  button{min-height:46px}
+}
+.import-eyebrow{color:#55f2d0}
+body.teamlead-workspace .import-eyebrow{color:#167b64}
+.import-divider{height:1px;background:#263e50;margin:14px 0}
+body.teamlead-workspace .import-divider{background:#dce5ea}
+.step-builder-card.is-collapsed .step-builder-body{display:none}
+.step-builder-body{margin-top:8px}
+.sparten-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;margin-bottom:4px}
+.sparten-btn{min-height:38px;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:750;background:#edf2f4;color:#29414e;border:1px solid #d5e0e6}
+.sparten-btn.active{background:#167b64;color:#fff;border-color:#167b64}
+body:not(.teamlead-workspace) .sparten-btn{background:#1c2e3d;color:#cde0ea;border-color:#324d63}
+body:not(.teamlead-workspace) .sparten-btn.active{background:#00b894;color:#04251f;border-color:#00b894}
+.sparten-new-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #dfe7eb}
+.sparten-new-box input{max-width:240px}
+</style>
+</head>
+<body>
+
+<div class="demo-topbar no-print">
+ <div class="demo-topbar-in">
+  <div><strong>Interaktive Website-Demo:</strong> Testdaten werden nur in Ihrem Browser gespeichert. Die Vollversion <strong>MaintStep 1.1</strong> läuft komplett im eigenen lokalen Firmennetz (LAN/WLAN) ohne Cloud.</div>
+  <button type="button" id="btnResetDemoData" class="demo-reset-btn">↺ Demo-Daten zurücksetzen</button>
+ </div>
+</div>
+
+<div id="authScreen" class="auth-screen">
+ <div class="auth-wrap">
+  <div class="brandmark auth-brand"><div class="brand-symbol"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 23V9l7 7 7-7v14"/><path d="M21 23V9h6v5h-6"/><path d="M21 18h6"/></svg></div><div class="brand-name">Maint<span>Step</span></div></div>
+  <div class="auth-card">
+   <span class="demo-pill-badge">INTERAKTIVE VORSCHAU · DEMO</span>
+   <div class="eyebrow">Digitale Instandhaltung</div><h1>Wartung starten.</h1><p class="muted">Techniker benötigen kein persönliches Benutzerkonto – einfach Anlage wählen oder QR-Code scannen.</p>
+   <button type="button" id="btnEnterTech" class="primary auth-submit" style="margin-top:4px">▦ Als Techniker starten</button>
+   <div style="height:1px;background:#e1e8ec;margin:18px 0"></div>
+   <div class="eyebrow">Teamleiter-Zugang (Demo)</div><p class="muted">Wartungspläne, Sparten, Protokolle und QR-Etiketten direkt im Demo-Modus ausprobieren – ohne Passwort.</p>
+   <button type="button" id="btnLoginTeamlead" class="secondary auth-submit" style="margin-top:4px">Als Teamleiter testen →</button>
+  </div>
+  <div class="auth-foot">MaintStep · Edition 1.1.0 · Lokale B2B-Einzellizenz (LAN/WLAN)</div>
+ </div>
+</div>
+
+<header><div class="head"><div class="brandmark"><div class="brand-symbol"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 23V9l7 7 7-7v14"/><path d="M21 23V9h6v5h-6"/><path d="M21 18h6"/></svg></div><div><div class="brand-name">Maint<span>Step</span></div><div class="tag">Instandhaltung. Einfach im Griff.</div></div></div><div class="actions"><span id="roleLabel" class="pill">DEMO</span><button type="button" class="logout-btn hidden" id="logoutButton">Modus wechseln</button></div></div></header>
+
+<nav class="no-print"><div class="navin" id="mainNav">
+<button type="button" class="hidden" data-view="dashboard" data-role="teamlead">Übersicht</button>
+<button type="button" class="hidden" data-view="newMaintenance" data-role="teamlead">Wartungspläne</button>
+<button type="button" class="hidden" data-view="machines" data-role="teamlead">Anlagen</button>
+<button type="button" class="hidden" data-view="history" data-role="teamlead">Wartungsprotokolle</button>
+<button type="button" class="hidden" data-view="labels" data-role="teamlead">QR-Etiketten</button>
+</div></nav>
+
+<main>
+<div id="appToastBanner" class="app-banner hidden" role="status" aria-live="polite"><span id="appToastText"></span><button type="button" id="btnDismissToast" class="ghost" style="padding:4px 8px;min-height:32px">✕</button></div>
+<section id="dashboard" class="view teamlead-dashboard">
+ <div class="row" style="margin-bottom:14px"><div><div class="eyebrow">ÜBERSICHT · TEAMLEITUNG</div><p class="muted">Aktueller Stand deiner Wartungsdokumentation und offener Mängel.</p></div><span class="role-chip">TEAMLEITER · DEMO</span></div>
+ <div class="dashboard-stats">
+  <div class="stat-card"><span class="stat-label">Anlagen</span><strong id="statMachines">0</strong><small>Erfasst</small></div>
+  <div class="stat-card"><span class="stat-label">Protokolle</span><strong id="statReports">0</strong><small>Abgeschlossen</small></div>
+  <div class="stat-card"><span class="stat-label">Mängel</span><strong id="statDefects">0</strong><small>Offen / gesamt</small></div>
+  <div class="stat-card" id="statOverdueCard"><span class="stat-label">Überfällig</span><strong id="statOverdue">0</strong><small>Wartungen fällig</small></div>
+ </div>
+ <div id="dashboardDefectsBox" class="defect-banner hidden"></div>
+ <div class="dashboard-columns">
+  <div class="card"><h2>Was möchtest du erledigen?</h2>
+   <div class="quick-actions">
+    <button type="button" class="quick-action" data-go="newMaintenance"><span class="quick-icon">＋</span><span><b>Wartungsplan erstellen & bearbeiten</b><small>Schritte anlegen, verschieben oder Vorlage kopieren</small></span><span class="quick-arrow">→</span></button>
+    <button type="button" class="quick-action" data-go="history"><span class="quick-icon">≡</span><span><b>Protokolle kontrollieren & drucken</b><small>Mängel prüfen, Ansicht öffnen oder exportieren</small></span><span class="quick-arrow">→</span></button>
+    <button type="button" class="quick-action" data-go="machines"><span class="quick-icon">▦</span><span><b>Maschinenstatus prüfen</b><small>Letzte Wartung und offene Entwürfe sehen</small></span><span class="quick-arrow">→</span></button>
+   </div>
+  </div>
+  <div class="card"><h2>Letzte Wartungen</h2><div id="dashboardRecent" class="list"></div></div>
+ </div>
+ <div class="card"><h2>Fällige & überfällige Wartungen</h2><p class="muted" style="margin-top:-4px;margin-bottom:10px">Berechnet aus letztem Protokoll und Intervall des passenden Wartungsplans.</p><div id="dueMaintenanceList" class="list"></div></div>
+</section>
+
+<section id="technician" class="view">
+ <div id="techStart" class="card" style="max-width:640px;margin:2vh auto;padding:22px">
+  <div class="tech-clean-head"><div class="eyebrow">MaintStep · Techniker</div></div>
+  <h1>Welche Anlage wird gewartet?</h1><p class="muted">QR-Code an der Anlage scannen oder unten direkt starten.</p>
+  <button type="button" id="btnOpenScanner" class="secondary" style="width:100%;min-height:60px;font-size:17px;margin-top:10px">▦ QR-Code scannen</button>
+  <div id="scanner" class="hidden" style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid #2f4e63;background:#0e1b29"><video id="video" playsinline></video><p class="muted" id="scanStatus" style="margin:8px 0 10px">Kamera wird gestartet …</p><button type="button" id="btnStopScanner" class="secondary">Kamera schliessen</button></div>
+  <div id="manualStart" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+   <div class="grid">
+    <div class="span6 field"><label for="techMachine">Anlage</label><select id="techMachine"></select></div>
+    <div class="span6 field"><label for="techTemplate">Wartungsplan</label><select id="techTemplate"></select></div>
+    <div class="span12 field"><label for="techName">Dein Name (optional)</label><input id="techName" placeholder="z. B. Lukas"></div>
+   </div>
+   <div id="draftResumeNotice" class="notice hidden" style="margin-top:12px"></div>
+   <div id="draftDiscardRow" class="actions hidden" style="margin-top:8px"><button type="button" id="btnDiscardDraft" class="danger">🗑️ Entwurf verwerfen & neu starten</button></div>
+   <div id="draftDiscardConfirm" class="confirm-inline hidden"><span>Offenen Entwurf für diese Anlage wirklich verwerfen?</span><div class="actions"><button type="button" id="btnConfirmDiscardDraft" class="danger">Ja, verwerfen</button><button type="button" id="btnCancelDiscardDraft" class="secondary">Abbrechen</button></div></div>
+   <button type="button" id="btnBeginMaintenance" class="primary" style="width:100%;margin-top:14px;min-height:54px;font-size:17px">Wartung starten →</button>
+  </div>
+  <div id="machineQuickStatus" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+   <div class="row"><h3 style="margin:0">Offene Entwürfe & letzte Wartungen</h3><button type="button" id="btnToggleAllMachines" class="ghost" style="padding:4px 8px;min-height:34px">Alle Anlagen zeigen</button></div>
+   <div id="techMachineStatusList" class="list" style="margin-top:8px"></div>
+  </div>
+ </div>
+
+ <div id="techWork" class="hidden">
+  <div class="card">
+   <div class="row"><div><div class="eyebrow" id="workMachine">Maschine 01</div><div class="muted" id="workTemplate">Standardwartung</div></div><span class="pill" id="stepCounter">1 / 25</span></div>
+   <div class="progress"><div class="bar" id="stepProgress"></div></div>
+   <div class="step-hero-meta"><span class="step-area-badge" id="stepGroup">COM</span><span class="muted" id="stepGuideBadge"></span></div>
+   <h1 class="step-title" id="stepTitle"></h1>
+   <div id="stepGuideBox" class="guide-photo-card hidden">
+    <div class="row"><span class="eyebrow" style="color:#55f2d0">📸 Anleitungsfoto (Soll-Zustand / Referenz)</span><span class="muted" style="font-size:11px">Tippen zum Vergrössern</span></div>
+    <img id="stepGuideImg" class="guide-photo-img" alt="Anleitungsfoto zum Wartungsschritt">
+   </div>
+   <div class="instruction-box"><span class="instruction-label">🔧 Was ist zu tun?</span><div class="instruction" id="stepDescription"></div></div>
+   <div id="stepHint" class="hint-card hidden"><span class="hint-label">📏 Vorgabe / Sollwert</span><div id="stepHintText" style="font-size:14px;line-height:1.5"></div></div>
+   <label>Bewertung (einfach antippen)</label>
+   <div class="ampel-grid" role="group" aria-label="Schrittbewertung">
+    <button type="button" id="ampelOk" class="ampel-btn ampel-ok" data-ampel="ok">✓ In Ordnung</button>
+    <button type="button" id="ampelDefect" class="ampel-btn ampel-defect" data-ampel="defect">✕ Mangel</button>
+    <button type="button" id="ampelNa" class="ampel-btn ampel-na" data-ampel="na">– N/A</button>
+   </div>
+   <input type="hidden" id="stepResult" value="open">
+   <div id="defectBox" class="hidden"><label for="stepComment">Mangel beschreiben (Pflicht bei Mangel)</label><div class="muted" style="font-size:12px;margin-bottom:4px">Schnellbaustein antippen oder frei schreiben:</div><div id="defectPresets" class="defect-presets"><button type="button" class="preset-chip" data-defect-preset="Spiel vorhanden">＋ Spiel vorhanden</button><button type="button" class="preset-chip" data-defect-preset="Verschmutzt">＋ Verschmutzt</button><button type="button" class="preset-chip" data-defect-preset="Ölverlust">＋ Ölverlust</button><button type="button" class="preset-chip" data-defect-preset="Zahnriemen lose / verschlissen">＋ Zahnriemen lose</button><button type="button" class="preset-chip" data-defect-preset="Beschädigung / Deformierung">＋ Beschädigung</button><button type="button" class="preset-chip" data-defect-preset="Sensor verstellt / verschmutzt">＋ Sensorik</button></div><textarea id="stepComment" style="margin-top:8px" placeholder="Was stimmt nicht? Was muss behoben werden? …"></textarea></div>
+   <label for="stepWorkNote">Ausgeführte Arbeiten / ersetztes Teil (optional)</label><textarea id="stepWorkNote" placeholder="z. B. gereinigt, geschmiert, Lager ersetzt …"></textarea>
+   <label>Fotos zu diesem Wartungspunkt</label>
+   <div><label for="stepPhotos" class="primary" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:11px 16px;border-radius:10px">📷 Foto hinzufügen</label><input id="stepPhotos" type="file" accept="image/*" capture="environment" multiple style="display:none"></div>
+   <div id="photoPreview" class="actions" style="margin-top:8px"></div>
+   <div class="stepnav"><button type="button" class="secondary" id="backStep">← Zurück</button><button type="button" class="primary" id="nextStep">Weiter →</button></div>
+   <div id="undoStepBanner" class="undo-toast hidden"><span id="undoStepText"></span><button type="button" id="btnUndoStep" class="secondary" style="min-height:36px;padding:6px 11px">↶ Rückgängig</button></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+   <div class="row"><b>Dein Fortschritt</b><span class="muted" id="ratedCount">0 / 25 bewertet</span></div>
+   <div class="actions" style="margin-top:10px">
+    <button type="button" id="btnToggleStepOverview" class="secondary">☰ Alle Schritte anzeigen</button>
+    <button type="button" id="btnReviewMaint" class="secondary">Protokoll prüfen & abschliessen</button>
+    <button type="button" id="btnLeaveWork" class="ghost">Wartung verlassen (Entwurf gespeichert)</button>
+   </div>
+   <div id="stepOverviewPanel" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+    <div class="muted" style="margin-bottom:6px">Tippe auf einen Schritt, um direkt dorthin zu springen:</div>
+    <div id="stepOverviewList" class="step-overview-list"></div>
+   </div>
+  </div>
+ </div>
+
+ <div id="techReview" class="hidden card">
+  <div class="eyebrow">Abschlusskontrolle</div><h1>Wartungsprotokoll prüfen</h1><p class="muted" id="reviewMeta"></p>
+  <div id="reviewDefectsSummary" class="defect-banner hidden"></div>
+  <div id="reviewList" class="list"></div>
+  <label for="reviewTech">Wartung durchgeführt durch</label><input id="reviewTech" placeholder="Name des Technikers">
+  <label for="reviewNote">Allgemeine Bemerkungen / Schichtübergabe</label><textarea id="reviewNote" placeholder="Weitere Bemerkungen …"></textarea>
+  <div class="actions" style="margin-top:14px"><button type="button" id="btnBackToSteps" class="secondary">Zurück zu den Schritten</button><button type="button" id="btnSaveReport" class="primary">Wartung abschliessen & speichern</button></div>
+ </div>
+</section>
+
+<section id="newMaintenance" class="view">
+ <div class="row"><div><div class="eyebrow">Vorlagenverwaltung</div><h1 id="planEditorHeading">Wartungsplan erstellen</h1></div><span class="role-chip">TEAMLEITER · DEMO</span></div>
+ <div class="card" style="margin-top:12px">
+  <div class="row"><b id="planModeBadge">Neuer Wartungsplan</b><button type="button" id="btnNewPlanReset" class="ghost hidden">Neu anlegen statt bearbeiten</button></div>
+  <label for="templateTitle">Name des Wartungsplans</label><input id="templateTitle" placeholder="z. B. Monatswartung Anlage 1">
+  <div class="grid">
+   <div class="span6 field"><label for="templateInterval">Intervall</label><select id="templateInterval"><option>Täglich</option><option>Wöchentlich</option><option selected>Monatlich</option><option>Vierteljährlich</option><option>Halbjährlich</option><option>Jährlich</option><option>Einmalig</option></select></div>
+   <div class="span6 field"><label for="templateScope">Geltungsbereich</label><select id="templateScope"></select></div>
+  </div>
+  <div class="card import-card" id="checklistImportCard">
+   <div class="row"><div><span class="eyebrow import-eyebrow">Schnell-Erfassung</span><h3 style="margin:2px 0 0">Checkliste per Text oder Foto erfassen</h3></div><span class="pill">LOKAL · OHNE CLOUD</span></div>
+   <p class="muted" style="margin:6px 0 10px">Füge eine bestehende Checkliste als Text ein (eine Zeile = ein Schritt; optional mit <code>Bereich | Titel | Anweisung | Sollwert</code>) oder fotografiere eine Papier-Checkliste, um Zeilen automatisch zu erkennen und Schritte zu erzeugen.</p>
+   <label for="checklistPasteText">Checkliste einfügen (Text)</label>
+   <textarea id="checklistPasteText" style="min-height:110px" placeholder="z. B.&#10;COM | Zahnriemen prüfen | Spannung und Verschleiss kontrollieren | 50 Hz&#10;Tray FT | Lager schmieren | Alle Schmiernippel abschmieren&#10;Sensorik reinigen und ausrichten"></textarea>
+   <div class="actions" style="margin-top:8px">
+    <button type="button" id="btnParseChecklistText" class="secondary">＋ Zeilen aus Text als Schritte übernehmen</button>
+   </div>
+   <div class="import-divider"></div>
+   <label>Papier-Checkliste fotografieren oder Bild wählen</label>
+   <div class="actions" style="margin-top:6px">
+    <label for="checklistPhotoInput" class="primary" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:11px 16px;border-radius:10px;margin:0">📷 Checkliste fotografieren / Bild laden</label>
+    <input id="checklistPhotoInput" type="file" accept="image/*" capture="environment" style="display:none">
+    <button type="button" id="btnCreatePlanFromChecklist" class="secondary">⚡ Direkt neuen Wartungsplan aus erkannten Schritten erstellen</button>
+   </div>
+   <div id="checklistScanStatus" class="muted" style="margin-top:8px"></div>
+   <div id="checklistPhotoPreviewWrap" class="hidden" style="margin-top:10px">
+    <img id="checklistPhotoPreview" style="max-width:260px;max-height:180px;object-fit:contain;border-radius:10px;border:1px solid #355064;background:#09111a;display:block" alt="Fotografierte Checkliste">
+   </div>
+  </div>
+
+  <div class="row" style="margin-top:16px"><h2>Arbeitsschritte</h2><button type="button" id="btnAddPlanStep" class="secondary">＋ Schritt hinzufügen</button></div>
+  <div id="planStepBuilder" class="list"></div>
+  <div class="actions" style="margin-top:14px"><button type="button" id="saveTemplateBtn" class="primary">Wartungsplan speichern</button><button type="button" class="secondary" data-go="dashboard">Abbrechen</button></div>
+ </div>
+ <div class="card" style="margin-top:12px"><h2>Gespeicherte Wartungspläne</h2><div id="templateList" class="list"></div></div>
+</section>
+
+<section id="machines" class="view">
+ <div class="row"><div><div class="eyebrow">Stammdaten</div><h1>Anlagen & Wartungsstatus</h1><p class="muted">Anlagen nach Sparten ordnen (z. B. COMs, DePal, RFZ) und gezielt filtern.</p></div><div class="actions"><button type="button" class="secondary" data-go="labels">QR-Etiketten</button><button type="button" id="btnResetMachines" class="ghost">Anlagen zurücksetzen</button></div></div>
+ <div class="card" style="margin-top:12px">
+  <div class="row"><b>Sparten-Filter</b><span class="muted" id="spartenCountInfo"></span></div>
+  <div id="spartenFilterBar" class="sparten-bar"></div>
+  <div class="sparten-new-box">
+   <input id="newSparteInput" placeholder="Neue Sparte, z. B. Palettierung">
+   <button type="button" id="btnAddSparte" class="secondary">＋ Sparte hinzufügen</button>
+  </div>
+ </div>
+ <div class="card" style="margin-top:12px;overflow-x:auto"><table class="table"><thead><tr><th>ID</th><th>Bezeichnung</th><th>Sparte</th><th>Letzte Wartung & Status</th><th></th></tr></thead><tbody id="machineRows"></tbody></table></div>
+</section>
+
+<section id="history" class="view">
+ <div class="row"><div><div class="eyebrow">Dokumentation</div><h1>Wartungsprotokolle</h1></div><div class="actions"><button type="button" id="btnPrintHistory" class="secondary">Drucken / PDF</button><button type="button" id="btnExportReports" class="secondary">Exportieren (JSON)</button></div></div>
+ <div class="card" style="margin:12px 0"><input id="reportSearch" placeholder="Suche nach Anlage, Mangel, Plan oder Techniker"></div>
+ <div class="card"><div id="reportList" class="list"></div></div>
+</section>
+
+<section id="labels" class="view">
+ <div class="row"><div><div class="eyebrow">Kennzeichnung</div><h1>QR-Etiketten</h1></div><button type="button" id="btnPrintLabels" class="primary no-print">Etiketten drucken</button></div>
+ <div class="qrgrid" id="qrGrid" style="margin-top:12px"></div>
+</section>
+
+<div id="reportModalBackdrop" class="report-modal-backdrop hidden">
+ <div class="report-modal">
+  <div class="row"><div><div class="eyebrow">Protokollansicht</div><h2 id="modalTitle" style="margin:2px 0 0">Wartungsprotokoll</h2></div><button type="button" id="btnCloseModal" class="secondary">Schliessen</button></div>
+  <p class="muted" id="modalMeta"></p>
+  <div id="modalBody" style="margin-top:12px"></div>
+  <div class="actions no-print" style="margin-top:16px"><button type="button" id="btnPrintModal" class="primary">🖨️ Drucken / Als PDF speichern</button><button type="button" id="btnDownloadModalJson" class="secondary">JSON herunterladen</button></div>
+ </div>
+</div>
+
+<div class="footer">MaintStep · Edition 1.1.0 · Interaktive Website-Demo</div>
+</main>
+
+<script>
+(function(){
+  window.onerror = function(msg, src, line) {
+    console.error('MaintStep Fehler:', msg, 'Zeile', line);
+  };
+
+  const originalSteps = [
+    ["COM","Alle Lineareinheiten","Reinigen, einstellen, schmieren, Zahnriemenspannung und auf Leichtgängigkeit und Spielfreiheit kontrollieren (siehe Anleitung).","02, 03 und 22 müssen mit 50 Hz + 5 g gespannt werden."],
+    ["COM","Achse 11 und 13 RIF","Zahnriemen und Lagerungen kontrollieren.",""],
+    ["COM","Achse 1 Dornenhub","Linearlager, Lagerung, Dornen und Gelenkköpfe, HT auf Parallelität kontrollieren.",""],
+    ["COM","Achse 1 Rechen","Linearlager, Zahnriemen und Zinken kontrollieren.",""],
+    ["COM","Achse 3 VS","Auf Parallelität kontrollieren.",""],
+    ["COM","Achse 4 TG","Führungsräder, Deformierung und Ausrichtung kontrollieren.",""],
+    ["COM","Achse 5 Pusher","Führungsräder, Gasdruckfeder und Ausrichtung kontrollieren.",""],
+    ["COM","Achse 12 HT RIF","Linearlager, Lagerung, Zahnriemen, Gelenkköpfe, HT auf Parallelität kontrollieren.",""],
+    ["COM","Abschiebeplatte","Auf Deformierung und Beschädigungen kontrollieren.",""],
+    ["COM","Tischplatte","Deformierung, Beschädigungen, Rollex Lagerung, Drehknocken und Befestigungen kontrollieren.",""],
+    ["COM","Sensorik","Gesamte Sensorik auf Verunreinigung und Beschädigung kontrollieren und einstellen.",""],
+    ["COM","Allgemein","Ein-Auslagerbahn FT kontrollieren. Einstellhöhe von CRS zu Ein-Auslagerbahn kontrollieren. 4 Filter (115 mm) von HW/FW mitfahrend ersetzen.",""],
+    ["Tray FT","Antriebe","Motorbremse (0,3 mm), Getriebe, Ölverlust, Motorbefestigungsschrauben auf Beschädigung und Verschleiss kontrollieren.",""],
+    ["Tray FT","Antriebskästen","Auf Beschädigung und Verschleiss kontrollieren. Schrauben auf festen Sitz kontrollieren. Grob reinigen.",""],
+    ["Tray FT","Geräuschentwicklung","Auf abnormale Geräuschentwicklung kontrollieren.",""],
+    ["Tray FT","Lagerungen","Alle Schmiernippel und Lagerbuchsen schmieren, auf Beschädigungen und Verschleiss (Spiel) kontrollieren.",""],
+    ["Tray FT","HT","Parallelität und Bündigkeit zur FT einstellen, alle Gelenke schmieren und auf Verschleiss und Beschädigungen kontrollieren.",""],
+    ["Tray FT","RIF","Spannen und auf Beschädigung und Verschleiss kontrollieren.",""],
+    ["Tray FT","RF","Antriebsriemen und Antriebsräder jeglicher Art: Spannung, Einstellung, Sauberkeit, auf Beschädigung und Verschleiss kontrollieren.",""],
+    ["Tray FT","DS SP","Lagerung, Gelenke reinigen, schmieren, auf Beschädigung und Verschleiss kontrollieren. Gleitfolie ersetzen (2 Stk. SAP: 10006354).",""],
+    ["Tray FT","KAS Einsortierung","Position der Abschieber, Ketten, Lagerung und Umlenkungen auf Beschädigung und Verschleiss kontrollieren.",""],
+    ["Tray FT","VS Seitenpusher","Reinigen, einstellen, schmieren, Zahnriemenspannung und auf Leichtgängigkeit kontrollieren.",""],
+    ["Tray FT","BAR Hammer","Lagerung, Gelenke reinigen, schmieren, auf Beschädigung und Verschleiss kontrollieren.",""],
+    ["Tray FT","Sensorik","Gesamte Sensorik auf Verunreinigung und Verschleiss kontrollieren und einstellen.",""],
+    ["Tray FT","Allgemein","Höheneinstellung: FT Bündigkeit kontrollieren.",""]
+  ];
+
+  const STORAGE_KEY = 'maintstep_web_demo_v1';
+  const DEFAULT_SPARTEN = ['COMs', 'DePal', 'RFZ'];
+
+  function buildInitialDemoState() {
+    const now = Date.now();
+    const daysAgo = (d) => new Date(now - d * 86400000).toISOString();
+    const machines = Array.from({length: 14}, (_, i) => ({
+      id: 'M' + String(i + 1).padStart(2, '0'),
+      name: 'Anlage ' + String(i + 1).padStart(2, '0'),
+      sparte: DEFAULT_SPARTEN[i % DEFAULT_SPARTEN.length] || 'Allgemein'
+    }));
+    const demoReports = [
+      {
+        id: 'R_DEMO_1',
+        machineId: 'M01',
+        machineName: 'Anlage 01',
+        templateId: 'TPL_DEFAULT',
+        templateTitle: 'Standardwartung',
+        date: daysAgo(34),
+        technician: 'Lukas M.',
+        generalNote: 'Reguläre Monatswartung durchgeführt. Zahnriemen bei Achse 11 leicht eingelaufen, Ersatzteil bestellt.',
+        steps: originalSteps.map((s, idx) => ({
+          group: s[0],
+          title: s[1],
+          description: s[2],
+          hint: s[3],
+          result: idx === 1 ? 'defect' : 'ok',
+          comment: idx === 1 ? 'Zahnriemen zeigt leichte Abnutzung an der Flanke' : '',
+          workNote: idx === 0 ? 'Mit 50 Hz gespannt und geschmiert' : '',
+          photos: []
+        }))
+      },
+      {
+        id: 'R_DEMO_2',
+        machineId: 'M02',
+        machineName: 'Anlage 02',
+        templateId: 'TPL_DEFAULT',
+        templateTitle: 'Standardwartung',
+        date: daysAgo(6),
+        technician: 'Sandro K.',
+        generalNote: 'Alle Punkte ohne Befund abgeschlossen.',
+        steps: originalSteps.map((s) => ({
+          group: s[0],
+          title: s[1],
+          description: s[2],
+          hint: s[3],
+          result: 'ok',
+          comment: '',
+          workNote: '',
+          photos: []
+        }))
+      }
+    ];
+    return {
+      sparten: DEFAULT_SPARTEN.slice(),
+      machines,
+      steps: originalSteps.map(x => [...x]),
+      reports: demoReports,
+      drafts: {},
+      defectStatuses: {},
+      maintenanceTemplates: [
+        {
+          id: 'TPL_DEFAULT',
+          title: 'Standardwartung',
+          interval: 'Monatlich',
+          scope: 'Alle Maschinen',
+          steps: originalSteps.map(x => [...x]),
+          version: 1
+        }
+      ],
+      activeTemplateId: 'TPL_DEFAULT'
+    };
+  }
+
+  let state = {};
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = JSON.parse(saved) || {};
+  } catch (e) {}
+
+  if (!Array.isArray(state.machines) || !state.machines.length) {
+    state = buildInitialDemoState();
+  }
+  if (!Array.isArray(state.sparten) || !state.sparten.length) {
+    state.sparten = DEFAULT_SPARTEN.slice();
+  }
+  function defaultSparteForIndex(i) {
+    return state.sparten[i % state.sparten.length] || 'Allgemein';
+  }
+  state.machines.forEach((m, i) => {
+    if (!m.sparte || !String(m.sparte).trim()) m.sparte = defaultSparteForIndex(i);
+    if (state.sparten.indexOf(m.sparte) === -1) state.sparten.push(m.sparte);
+  });
+
+  let selectedSparteFilter = 'ALLE';
+  if (!Array.isArray(state.steps) || !state.steps.length) state.steps = originalSteps.map(x => [...x]);
+  if (!Array.isArray(state.reports)) state.reports = [];
+  if (!state.drafts) state.drafts = {};
+  if (!Array.isArray(state.maintenanceTemplates) || !state.maintenanceTemplates.length) {
+    state.maintenanceTemplates = [{id: 'TPL_DEFAULT', title: 'Standardwartung', interval: 'Monatlich', scope: 'Alle Maschinen', steps: state.steps.map(x => [...x]), version: 1}];
+    state.activeTemplateId = 'TPL_DEFAULT';
+  }
+
+  let activeMachine = 'M01', stepIndex = 0, stream = null, detector = null, photoDraft = [], planDraftSteps = [], editingTemplateId = null, currentRole = null, activeModalReport = null;
+
+  if (!state.defectStatuses) state.defectStatuses = {};
+  function defectKey(reportId, stepIdx) { return String(reportId) + '::' + String(stepIdx); }
+  function getDefectStatus(reportId, stepIdx) {
+    return state.defectStatuses[defectKey(reportId, stepIdx)] || 'open';
+  }
+  function setDefectStatus(reportId, stepIdx, status) {
+    state.defectStatuses[defectKey(reportId, stepIdx)] = status;
+    persist();
+  }
+
+  function compressImageFile(file, maxSide, quality) {
+    maxSide = maxSide || 1200;
+    quality = quality || 0.78;
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+            else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, w);
+          canvas.height = Math.max(1, h);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          try {
+            const compressed = canvas.toDataURL('image/jpeg', quality);
+            resolve(compressed.length < reader.result.length ? compressed : reader.result);
+          } catch (err) {
+            resolve(reader.result);
+          }
+        };
+        img.onerror = () => resolve(reader.result);
+        img.src = reader.result;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function photoSrc(src) {
+    if (!src) return '';
+    if (src.startsWith('data:') || src.startsWith('blob:') || src.startsWith('http') || src.startsWith('/')) return src;
+    return '/' + src.replace(/^\//, '');
+  }
+
+  // Offlinefähiger QR-Code-Generator (QR Version 2, Byte-Mode, Level L)
+  const GF_EXP = new Array(256), GF_LOG = new Array(256);
+  (function initGF256(){
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      GF_EXP[i] = x;
+      GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    GF_EXP[255] = GF_EXP[0];
+  })();
+  function gfMul(a, b) { return (!a || !b) ? 0 : GF_EXP[(GF_LOG[a] + GF_LOG[b]) % 255]; }
+  function rsGeneratorPoly(ecLen) {
+    let poly = [1];
+    for (let i = 0; i < ecLen; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsGeneratorPoly(ecLen);
+    const msg = data.concat(new Array(ecLen).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const coef = msg[i];
+      if (coef !== 0) {
+        for (let j = 0; j < gen.length; j++) {
+          msg[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+    }
+    return msg.slice(data.length);
+  }
+  function buildQrMatrixV2(text) {
+    const bytes = new TextEncoder().encode(String(text || '').slice(0, 30));
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(0x4, 4);
+    pushBits(bytes.length, 8);
+    for (const b of bytes) pushBits(b, 8);
+    const totalDataBits = 44 * 8;
+    const termLen = Math.min(4, totalDataBits - bits.length);
+    if (termLen > 0) pushBits(0, termLen);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const padBytes = [0xec, 0x11];
+    let padIdx = 0;
+    while (bits.length < totalDataBits) {
+      pushBits(padBytes[padIdx % 2], 8);
+      padIdx++;
+    }
+    const dataCw = [];
+    for (let i = 0; i < totalDataBits; i += 8) {
+      let cw = 0;
+      for (let j = 0; j < 8; j++) cw = (cw << 1) | bits[i + j];
+      dataCw.push(cw);
+    }
+    const ecCw = rsEncode(dataCw, 22);
+    const finalCw = dataCw.concat(ecCw);
+    const size = 25;
+    const grid = Array.from({length: size}, () => new Array(size).fill(null));
+    const reserved = Array.from({length: size}, () => new Array(size).fill(false));
+
+    function placeFinder(r0, c0) {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+          const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          grid[rr][cc] = inBox && (isBorder || isCenter);
+          reserved[rr][cc] = true;
+        }
+      }
+    }
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    for (let r = -2; r <= 2; r++) {
+      for (let c = -2; c <= 2; c++) {
+        const rr = 18 + r, cc = 18 + c;
+        const val = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+        grid[rr][cc] = val;
+        reserved[rr][cc] = true;
+      }
+    }
+
+    for (let i = 8; i < size - 8; i++) {
+      const bit = (i % 2 === 0);
+      if (!reserved[6][i]) { grid[6][i] = bit; reserved[6][i] = true; }
+      if (!reserved[i][6]) { grid[i][6] = bit; reserved[i][6] = true; }
+    }
+    grid[size - 8][8] = true;
+    reserved[size - 8][8] = true;
+
+    for (let i = 0; i < 9; i++) {
+      if (i < size) { reserved[8][i] = true; reserved[i][8] = true; }
+    }
+    for (let i = 0; i < 8; i++) {
+      reserved[8][size - 1 - i] = true;
+      reserved[size - 1 - i][8] = true;
+    }
+
+    const allBits = [];
+    for (const cw of finalCw) {
+      for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+    }
+    let bitPtr = 0, dir = -1;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col = 5;
+      let row = dir === -1 ? size - 1 : 0;
+      while (row >= 0 && row < size) {
+        for (let dCol = 0; dCol < 2; dCol++) {
+          const c = col - dCol;
+          if (!reserved[row][c]) {
+            const rawBit = bitPtr < allBits.length ? allBits[bitPtr++] : 0;
+            const masked = ((row + c) % 2 === 0) ? (rawBit ^ 1) : rawBit;
+            grid[row][c] = Boolean(masked);
+          }
+        }
+        row += dir;
+      }
+      dir *= -1;
+    }
+
+    const fmt = 0x77c4;
+    const fmtBits = [];
+    for (let i = 14; i >= 0; i--) fmtBits.push((fmt >> i) & 1);
+    const hCoords = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const vCoords = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+    for (let i = 0; i < 15; i++) {
+      const bit = Boolean(fmtBits[i]);
+      const [hr, hc] = hCoords[i];
+      const [vr, vc] = vCoords[i];
+      grid[hr][hc] = bit;
+      grid[vr][vc] = bit;
+    }
+    return grid;
+  }
+  function drawQrOnCanvas(canvas, text) {
+    if (!canvas) return;
+    const grid = buildQrMatrixV2(text);
+    const n = grid.length;
+    const quiet = 2;
+    const scale = 6;
+    canvas.width = (n + quiet * 2) * scale;
+    canvas.height = (n + quiet * 2) * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0b1420';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (grid[r][c]) {
+          ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+        }
+      }
+    }
+  }
+
+  const $ = id => document.getElementById(id);
+
+  let toastTimer = null;
+  function showAppBanner(message, kind) {
+    const banner = $('appToastBanner');
+    const txt = $('appToastText');
+    if (!banner || !txt) return;
+    banner.classList.remove('hidden', 'ok', 'warn', 'bad');
+    if (kind) banner.classList.add(kind);
+    txt.textContent = message;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      banner.classList.add('hidden');
+    }, 5200);
+  }
+  if ($('btnDismissToast')) {
+    $('btnDismissToast').addEventListener('click', () => {
+      if ($('appToastBanner')) $('appToastBanner').classList.add('hidden');
+    });
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function formatDate(iso) {
+    if (!iso) return 'Noch nie';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', {hour:'2-digit', minute:'2-digit'});
+  }
+  function getMachineMeta(machineId) {
+    const reports = state.reports.filter(r => r.machineId === machineId).sort((a, b) => new Date(b.date) - new Date(a.date));
+    const lastReport = reports[0] || null;
+    const lastDefects = lastReport ? (lastReport.steps || []).filter(s => s.result === 'defect') : [];
+    const draftObj = state.drafts[machineId];
+    const draftCount = draftObj ? Object.values(draftObj).filter(x => x && x.result && x.result !== 'open').length : 0;
+    return {lastReport, lastDefects, draftCount};
+  }
+
+  function intervalDays(interval) {
+    const map = {
+      'Täglich': 1,
+      'Wöchentlich': 7,
+      'Monatlich': 30,
+      'Vierteljährlich': 90,
+      'Halbjährlich': 182,
+      'Jährlich': 365,
+      'Einmalig': null
+    };
+    return map[interval] !== undefined ? map[interval] : 30;
+  }
+
+  function templateAppliesToMachine(tpl, machine) {
+    if (!tpl || !machine) return false;
+    const scope = String(tpl.scope || 'Alle Maschinen');
+    if (scope === 'Alle Maschinen' || scope === 'Alle Anlagen') return true;
+    if (scope.startsWith('Sparte:')) {
+      const sp = scope.replace(/^Sparte:\s*/, '').trim();
+      return (machine.sparte || '') === sp;
+    }
+    return scope === machine.name || scope === machine.id || scope.includes(machine.id);
+  }
+
+  function addDays(date, days) {
+    const d = new Date(date.getTime());
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function startOfDay(d) {
+    const x = new Date(d.getTime());
+    x.setHours(0, 0, 0, 0);
+    return x;
+  }
+
+  function formatDateShort(isoOrDate) {
+    if (!isoOrDate) return '–';
+    const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+    if (isNaN(d.getTime())) return '–';
+    return d.toLocaleDateString('de-CH');
+  }
+
+  function collectDueItems() {
+    const now = startOfDay(new Date());
+    const items = [];
+    const machines = Array.isArray(state.machines) ? state.machines : [];
+    const templates = (Array.isArray(state.maintenanceTemplates) ? state.maintenanceTemplates : [])
+      .filter(t => intervalDays(t.interval || 'Monatlich') !== null);
+
+    machines.forEach(m => {
+      const applicable = templates.filter(t => templateAppliesToMachine(t, m));
+      const list = applicable.length ? applicable : templates.slice(0, 1);
+      list.forEach(tpl => {
+        const days = intervalDays(tpl.interval || 'Monatlich');
+        if (days == null) return;
+        const reports = (state.reports || [])
+          .filter(r => r.machineId === m.id && (!r.templateId || r.templateId === tpl.id || r.templateTitle === tpl.title))
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+        const last = reports[0] || (state.reports || [])
+          .filter(r => r.machineId === m.id)
+          .sort((a, b) => new Date(b.date) - new Date(a.date))[0] || null;
+
+        let dueDate, status, daysDiff;
+        if (!last || !last.date) {
+          dueDate = now;
+          status = 'overdue';
+          daysDiff = null;
+        } else {
+          const lastD = startOfDay(new Date(last.date));
+          dueDate = addDays(lastD, days);
+          daysDiff = Math.round((startOfDay(dueDate) - now) / 86400000);
+          if (daysDiff < 0) status = 'overdue';
+          else if (daysDiff <= 7) status = 'soon';
+          else status = 'ok';
+        }
+        items.push({
+          machine: m,
+          template: tpl,
+          lastReport: last,
+          dueDate,
+          status,
+          daysDiff,
+          never: !last
+        });
+      });
+    });
+
+    const rank = { overdue: 0, soon: 1, ok: 2 };
+    items.sort((a, b) => {
+      if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+      return a.dueDate - b.dueDate;
+    });
+    return items;
+  }
+
+  function go(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+    if (id === 'dashboard') renderDashboard();
+    if (id === 'technician') {
+      renderTechnicianTemplates();
+      updateDraftNotice();
+      renderTechMachineQuickList();
+      $('techStart').classList.remove('hidden');
+      $('techWork').classList.add('hidden');
+      $('techReview').classList.add('hidden');
+    }
+    if (id === 'machines') renderMachines();
+    if (id === 'history') renderHistory();
+    if (id === 'labels') renderLabels();
+    if (id === 'newMaintenance') {
+      if (!editingTemplateId) initPlanBuilder();
+      renderTemplateList();
+    }
+  }
+
+  function machineOptions() {
+    return state.machines.map(m => {
+      const meta = getMachineMeta(m.id);
+      const badge = meta.draftCount > 0 ? ' · Entwurf offen' : (meta.lastDefects.length > 0 ? ' · Mangel!' : '');
+      return `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.id)})${esc(badge)}</option>`;
+    }).join('');
+  }
+  function fillSelects() {
+    if ($('techMachine')) {
+      const prev = $('techMachine').value || activeMachine;
+      $('techMachine').innerHTML = machineOptions();
+      if (state.machines.some(m => m.id === prev)) $('techMachine').value = prev;
+    }
+    renderTechnicianTemplates();
+    updateDraftNotice();
+  }
+  function getTemplateSpartePriority(tpl, machineSparte) {
+    const sc = String((tpl && tpl.scope) || '').trim();
+    const target = 'Sparte: ' + String(machineSparte || '').trim();
+    if (machineSparte && sc.toLowerCase() === target.toLowerCase()) return 0;
+    if (!sc || sc === 'Alle Maschinen' || sc === 'Alle Anlagen') return 1;
+    if (sc === 'Einzelne Anlage') return 2;
+    return 3;
+  }
+
+  function renderTechnicianTemplates() {
+    const sel = $('techTemplate');
+    if (!sel) return;
+    const mid = ($('techMachine') && $('techMachine').value) || activeMachine;
+    const mach = state.machines.find(m => m.id === mid);
+    const mSparte = (mach && mach.sparte) ? mach.sparte : '';
+
+    const ranked = state.maintenanceTemplates
+      .map((t, idx) => ({ t, idx, prio: getTemplateSpartePriority(t, mSparte) }))
+      .sort((a, b) => (a.prio - b.prio) || (a.idx - b.idx));
+
+    sel.innerHTML = ranked.map(({ t, prio }) => {
+      const sc = (!t.scope || t.scope === 'Alle Maschinen' || t.scope === 'Alle Anlagen') ? '' : ' · ' + t.scope;
+      const matchTag = prio === 0 ? ' ★ Passend' : '';
+      return `<option value="${esc(t.id)}">${esc(t.title)}${esc(sc)}${esc(matchTag)} (${t.steps.length} Schritte)</option>`;
+    }).join('');
+
+    const bestMatch = ranked.find(x => x.prio === 0);
+    if (bestMatch) {
+      sel.value = bestMatch.t.id;
+    } else if (state.activeTemplateId && ranked.some(x => x.t.id === state.activeTemplateId)) {
+      sel.value = state.activeTemplateId;
+    } else if (ranked.length) {
+      sel.value = ranked[0].t.id;
+    }
+  }
+  function updateDraftNotice() {
+    const box = $('draftResumeNotice');
+    const discRow = $('draftDiscardRow');
+    if (!box || !$('techMachine')) return;
+    const mid = $('techMachine').value;
+    const meta = getMachineMeta(mid);
+    if (meta.draftCount > 0) {
+      box.classList.remove('hidden');
+      box.innerHTML = `<b>Offener Entwurf gefunden:</b> Für <b>${esc(mid)}</b> sind bereits ${meta.draftCount} Schritte bewertet. Beim Starten machst du nahtlos weiter.`;
+      if (discRow) discRow.classList.remove('hidden');
+    } else if (meta.lastDefects.length > 0) {
+      box.classList.remove('hidden');
+      box.innerHTML = `<b>Hinweis aus letzter Wartung:</b> Bei <b>${esc(mid)}</b> (${formatDate(meta.lastReport?.date)}) wurden <b>${meta.lastDefects.length} Mängel</b> gemeldet.`;
+      if (discRow) discRow.classList.add('hidden');
+    } else {
+      box.classList.add('hidden');
+      if (discRow) discRow.classList.add('hidden');
+    }
+  }
+
+  let showAllTechMachines = false;
+  function renderTechMachineQuickList() {
+    const el = $('techMachineStatusList');
+    if (!el) return;
+    const list = showAllTechMachines
+      ? state.machines
+      : state.machines.filter(m => {
+          const meta = getMachineMeta(m.id);
+          return meta.draftCount > 0 || meta.lastDefects.length > 0 || Boolean(meta.lastReport);
+        }).slice(0, 4);
+    if ($('btnToggleAllMachines')) {
+      $('btnToggleAllMachines').textContent = showAllTechMachines ? 'Weniger zeigen' : `Alle (${state.machines.length}) zeigen`;
+    }
+    if (!list.length) {
+      el.innerHTML = '<p class="muted">Noch keine Wartung gestartet. Wähle oben eine Maschine und tippe auf „Wartung starten →“.</p>';
+      return;
+    }
+    el.innerHTML = list.map(m => {
+      const meta = getMachineMeta(m.id);
+      const statusHtml = meta.draftCount > 0
+        ? `<span class="pill warn">Entwurf (${meta.draftCount} bewertet)</span>`
+        : (meta.lastDefects.length > 0
+          ? `<span class="pill bad">${meta.lastDefects.length} Mangel</span>`
+          : `<span class="pill ok">Letzte: ${esc(formatDate(meta.lastReport?.date))}</span>`);
+      return `<div class="item"><div><b>${esc(m.name)}</b><small>${esc(m.id)} · Letzte Wartung: ${esc(formatDate(meta.lastReport?.date))}</small></div><div class="actions">${statusHtml}<button type="button" class="secondary" data-quick-start="${esc(m.id)}">${meta.draftCount > 0 ? 'Fortsetzen' : 'Starten'}</button></div></div>`;
+    }).join('');
+  }
+
+  function renderStepOverview() {
+    const listEl = $('stepOverviewList');
+    if (!listEl || $('stepOverviewPanel').classList.contains('hidden')) return;
+    const d = draft();
+    listEl.innerHTML = state.steps.map((s, idx) => {
+      const r = d[idx] || {};
+      const res = r.result || 'open';
+      const label = {ok:'✓ OK',defect:'✕ Mangel',na:'– N/A',open:'Offen'}[res];
+      const pill = {ok:'ok',defect:'bad',na:'',open:'warn'}[res];
+      const guideTag = s[4] ? ' · 📷' : '';
+      return `<button type="button" class="step-overview-row ${idx === stepIndex ? 'is-current' : ''}" data-jump-step="${idx}"><span><b>${idx + 1}. ${esc(s[1] || 'Schritt')}</b><small style="display:block;color:inherit;opacity:.75">${esc(s[0] || 'Allgemein')}${guideTag}</small></span><span class="pill ${pill}">${esc(label)}</span></button>`;
+    }).join('');
+  }
+
+  function enterTechnician() {
+    currentRole = 'technician_demo';
+    document.body.classList.remove('teamlead-workspace');
+    $('authScreen').classList.add('hidden');
+    $('roleLabel').textContent = 'TECHNIKER · DEMO';
+    $('logoutButton').textContent = 'Modus wechseln';
+    $('logoutButton').classList.remove('hidden');
+    document.querySelectorAll('[data-role="teamlead"]').forEach(b => b.classList.add('hidden'));
+    fillSelects();
+    go('technician');
+    const qMachine = new URLSearchParams(location.search).get('machine');
+    if (qMachine && state.machines.some(x => x.id === qMachine)) {
+      $('techMachine').value = qMachine;
+      beginMaintenance();
+    }
+  }
+
+  function enterTeamleadDemo() {
+    currentRole = 'teamlead';
+    document.body.classList.add('teamlead-workspace');
+    $('authScreen').classList.add('hidden');
+    $('roleLabel').textContent = 'TEAMLEITER · DEMO';
+    $('logoutButton').textContent = 'Modus wechseln';
+    $('logoutButton').classList.remove('hidden');
+    document.querySelectorAll('[data-role="teamlead"]').forEach(b => b.classList.remove('hidden'));
+    fillSelects();
+    go('dashboard');
+  }
+
+  function logout() {
+    currentRole = null;
+    document.body.classList.remove('teamlead-workspace');
+    $('authScreen').classList.remove('hidden');
+    $('logoutButton').classList.add('hidden');
+    document.querySelectorAll('[data-role="teamlead"]').forEach(b => b.classList.add('hidden'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  }
+
+  function collectAllDefects() {
+    const items = [];
+    state.reports.forEach(r => {
+      (r.steps || []).forEach((s, idx) => {
+        if (s.result === 'defect') {
+          const st = getDefectStatus(r.id, idx);
+          items.push({
+            reportId: r.id,
+            stepIdx: idx,
+            status: st,
+            machineId: r.machineId,
+            machineName: r.machineName || r.machineId,
+            date: r.date,
+            technician: r.technician || 'Techniker',
+            stepTitle: s.title || ('Schritt ' + (idx + 1)),
+            comment: s.comment || 'Kein Kommentar hinterlegt'
+          });
+        }
+      });
+    });
+    return items.reverse();
+  }
+
+  function renderDashboard() {
+    $('statMachines').textContent = state.machines.length;
+    $('statReports').textContent = state.reports.length;
+    const defects = collectAllDefects();
+    const openDefects = defects.filter(d => d.status !== 'resolved');
+    if ($('statDefects')) $('statDefects').textContent = openDefects.length ? (openDefects.length + ' / ' + defects.length) : String(defects.length);
+
+    const defBox = $('dashboardDefectsBox');
+    if (defects.length > 0) {
+      defBox.classList.remove('hidden');
+      const headText = openDefects.length > 0
+        ? `⚠️ ${openDefects.length} offene Mängel (${defects.length} gesamt)`
+        : `✓ Alle ${defects.length} Mängel als behoben markiert`;
+      defBox.innerHTML = `<div class="row"><b>${headText}</b><button type="button" class="secondary" data-open-report="${esc(defects[0].reportId)}">Letztes Protokoll öffnen</button></div><div class="list" style="margin-top:8px">${defects.slice(0, 6).map(d => {
+        const isResolved = d.status === 'resolved';
+        return `<div class="item"><div><b>${esc(d.machineName)} (${esc(d.machineId)}) · ${esc(d.stepTitle)}</b><small>${esc(d.comment)} · ${esc(formatDate(d.date))} (${esc(d.technician)})</small></div><div class="actions"><span class="pill ${isResolved ? 'ok' : 'bad'}">${isResolved ? 'Behoben' : 'Offen'}</span><button type="button" class="secondary" data-toggle-defect="${esc(d.reportId)}::${d.stepIdx}">${isResolved ? 'Wieder öffnen' : 'Als behoben markieren'}</button><button type="button" class="ghost" data-open-report="${esc(d.reportId)}">Protokoll →</button></div></div>`;
+      }).join('')}</div>`;
+    } else {
+      defBox.classList.add('hidden');
+    }
+
+    const rows = state.reports.slice().reverse().slice(0, 5);
+    $('dashboardRecent').innerHTML = rows.length
+      ? rows.map(r => {
+          const dCount = (r.steps || []).filter(x => x.result === 'defect').length;
+          return `<div class="item"><div><b>${esc(r.machineName || r.machineId)}</b><small>${esc(r.templateTitle || 'Wartung')} · ${esc(r.technician || 'Techniker')} · ${esc(formatDate(r.date))}</small></div><div class="actions">${dCount > 0 ? `<span class="pill bad">${dCount} Mangel</span>` : `<span class="pill ok">OK</span>`}<button type="button" class="secondary" data-open-report="${esc(r.id)}">Ansehen</button></div></div>`;
+        }).join('')
+      : '<p class="muted">Noch keine Protokolle vorhanden.</p>';
+
+    const dueItems = collectDueItems();
+    const overdueCount = dueItems.filter(x => x.status === 'overdue').length;
+    const soonCount = dueItems.filter(x => x.status === 'soon').length;
+    if ($('statOverdue')) {
+      $('statOverdue').textContent = String(overdueCount);
+      const card = $('statOverdueCard');
+      if (card) card.classList.toggle('stat-alert', overdueCount > 0);
+    }
+
+    const showDue = dueItems.filter(x => x.status === 'overdue' || x.status === 'soon');
+    const restDue = dueItems.filter(x => x.status === 'ok').slice(0, 8);
+    const renderDueRow = (it) => {
+      let badge;
+      let rowClass = 'item';
+      if (it.status === 'overdue') {
+        badge = it.never
+          ? `<span class="pill bad">Noch nie</span>`
+          : `<span class="pill bad">Überfällig${it.daysDiff != null ? ' (' + Math.abs(it.daysDiff) + ' T.)' : ''}</span>`;
+        rowClass += ' due-overdue';
+      } else if (it.status === 'soon') {
+        badge = `<span class="pill warn">In ${it.daysDiff} Tag${it.daysDiff === 1 ? '' : 'en'}</span>`;
+        rowClass += ' due-soon';
+      } else {
+        badge = `<span class="pill ok">Fällig ${esc(formatDateShort(it.dueDate))}</span>`;
+      }
+      const lastTxt = it.lastReport ? formatDate(it.lastReport.date) : 'Noch nie';
+      return `<div class="${rowClass}"><div><b>${esc(it.machine.name)}</b> <span class="muted">(${esc(it.machine.id)})</span><small class="due-row-meta">${esc(it.template.title)} · ${esc(it.template.interval || 'Monatlich')} · Letzte: ${esc(lastTxt)}</small></div><div class="actions">${badge}<button type="button" class="secondary" data-go="machines">Anlagen →</button></div></div>`;
+    };
+
+    if (!dueItems.length) {
+      $('dueMaintenanceList').innerHTML = '<p class="muted">Keine Anlagen oder wiederkehrenden Pläne vorhanden.</p>';
+    } else {
+      const parts = [];
+      if (showDue.length) {
+        parts.push(showDue.map(renderDueRow).join(''));
+      } else {
+        parts.push('<p class="muted" style="margin-bottom:8px">Aktuell keine überfälligen oder bald fälligen Wartungen.</p>');
+      }
+      if (restDue.length && showDue.length < dueItems.length) {
+        parts.push('<p class="muted" style="margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">Weitere (im Plan)</p>');
+        parts.push(restDue.map(renderDueRow).join(''));
+      }
+      if (overdueCount || soonCount) {
+        const sum = `<p class="muted" style="margin-bottom:10px"><b>${overdueCount}</b> überfällig · <b>${soonCount}</b> in den nächsten 7 Tagen</p>`;
+        $('dueMaintenanceList').innerHTML = sum + parts.join('');
+      } else {
+        $('dueMaintenanceList').innerHTML = parts.join('');
+      }
+    }
+  }
+
+  function beginMaintenance(overrideMachineId) {
+    const tpl = state.maintenanceTemplates.find(t => t.id === $('techTemplate').value) || state.maintenanceTemplates[0];
+    if (tpl) { state.steps = tpl.steps.map(x => [...x]); state.activeTemplateId = tpl.id; }
+    $('workTemplate').textContent = tpl ? tpl.title : 'Standardwartung';
+    activeMachine = overrideMachineId || $('techMachine').value || 'M01';
+    if ($('techMachine')) $('techMachine').value = activeMachine;
+    const existingDraft = state.drafts[activeMachine] || {};
+    const firstOpen = state.steps.findIndex((_, i) => !existingDraft[i] || !existingDraft[i].result || existingDraft[i].result === 'open');
+    stepIndex = firstOpen >= 0 ? firstOpen : 0;
+    $('techStart').classList.add('hidden');
+    $('techReview').classList.add('hidden');
+    $('techWork').classList.remove('hidden');
+    $('reviewTech').value = $('techName').value || '';
+    renderStep();
+  }
+
+  function draft() { return state.drafts[activeMachine] || {}; }
+  function saveDraftStep() {
+    const d = draft();
+    d[stepIndex] = {
+      result: $('stepResult').value,
+      comment: $('stepComment').value,
+      workNote: $('stepWorkNote').value,
+      photos: photoDraft.slice()
+    };
+    state.drafts[activeMachine] = d;
+    persist();
+  }
+
+  function syncAmpelUI(val) {
+    $('stepResult').value = val || 'open';
+    $('ampelOk').classList.toggle('active', val === 'ok');
+    $('ampelDefect').classList.toggle('active', val === 'defect');
+    $('ampelNa').classList.toggle('active', val === 'na');
+    $('defectBox').classList.toggle('hidden', val !== 'defect');
+    if (val === 'defect') {
+      setTimeout(() => { if ($('stepComment')) $('stepComment').focus(); }, 60);
+    }
+  }
+
+  function renderStep() {
+    const s = state.steps[stepIndex] || ['Allgemein', 'Schritt', '', ''];
+    const r = draft()[stepIndex] || {};
+    const m = state.machines.find(x => x.id === activeMachine);
+    $('workMachine').textContent = (m?.name || activeMachine) + ' · ' + activeMachine;
+    $('stepCounter').textContent = (stepIndex + 1) + ' / ' + state.steps.length;
+    $('stepProgress').style.width = ((stepIndex + 1) / state.steps.length * 100) + '%';
+    $('stepGroup').textContent = s[0] || 'Allgemein';
+    $('stepTitle').textContent = s[1] || '';
+    $('stepDescription').textContent = s[2] || 'Kontrolle und Sichtprüfung durchführen.';
+    const hintVal = (s[3] || '').trim();
+    if ($('stepHintText')) $('stepHintText').textContent = hintVal;
+    $('stepHint').classList.toggle('hidden', !hintVal);
+    const guideImgSrc = s[4] || '';
+    $('stepGuideBadge').textContent = guideImgSrc ? '· Mit Anleitungsfoto' : '';
+    if (guideImgSrc) {
+      $('stepGuideImg').src = photoSrc(guideImgSrc);
+      $('stepGuideBox').classList.remove('hidden');
+    } else {
+      $('stepGuideImg').removeAttribute('src');
+      $('stepGuideBox').classList.add('hidden');
+    }
+
+    $('stepComment').value = r.comment || '';
+    $('stepWorkNote').value = r.workNote || '';
+    syncAmpelUI(r.result || 'open');
+    photoDraft = (r.photos || []).slice();
+    renderPhotoPreview();
+    $('backStep').disabled = stepIndex === 0;
+    $('nextStep').textContent = stepIndex === state.steps.length - 1 ? 'Protokoll prüfen →' : 'Weiter →';
+    const n = Object.values(draft()).filter(x => x && x.result && x.result !== 'open').length;
+    $('ratedCount').textContent = n + ' / ' + state.steps.length + ' bewertet';
+    renderStepOverview();
+  }
+
+  function renderPhotoPreview() {
+    $('photoPreview').innerHTML = photoDraft.map((src, i) => `<div><img src="${photoSrc(src)}" style="width:88px;height:72px;object-fit:cover;border-radius:8px"><button type="button" class="danger" data-rm-photo="${i}" style="display:block;padding:4px 7px;margin-top:3px">Entfernen</button></div>`).join('');
+  }
+
+  function moveStep(d) {
+    if ($('stepResult').value === 'defect' && !$('stepComment').value.trim()) {
+      showAppBanner('Bitte bei „Mangel“ kurz beschreiben, was festgestellt wurde.', 'warn');
+      $('stepComment').focus();
+      return;
+    }
+    saveDraftStep();
+    if (d > 0 && stepIndex === state.steps.length - 1) { reviewMaintenance(); return; }
+    stepIndex = Math.max(0, Math.min(state.steps.length - 1, stepIndex + d));
+    renderStep();
+  }
+
+  function reviewMaintenance() {
+    if ($('stepResult').value === 'defect' && !$('stepComment').value.trim()) {
+      showAppBanner('Bitte bei „Mangel“ kurz beschreiben, was festgestellt wurde.', 'warn');
+      $('stepComment').focus();
+      return;
+    }
+    saveDraftStep();
+    $('techWork').classList.add('hidden');
+    $('techReview').classList.remove('hidden');
+    const m = state.machines.find(x => x.id === activeMachine);
+    $('reviewMeta').textContent = (m?.name || activeMachine) + ' (' + activeMachine + ') · ' + new Date().toLocaleString('de-CH');
+    const d = draft();
+    const defects = [];
+    state.steps.forEach((s, i) => {
+      const r = d[i] || {};
+      if (r.result === 'defect') defects.push({num: i + 1, title: s[1], comment: r.comment || ''});
+    });
+    const defBox = $('reviewDefectsSummary');
+    if (defects.length > 0) {
+      defBox.classList.remove('hidden');
+      defBox.innerHTML = `<b>⚠️ ${defects.length} Mängel festgestellt:</b><ul style="margin:6px 0 0 18px;padding:0">${defects.map(x => `<li><b>Schritt ${x.num} (${esc(x.title)}):</b> ${esc(x.comment || 'Ohne Text')}</li>`).join('')}</ul>`;
+    } else {
+      defBox.classList.add('hidden');
+    }
+
+    $('reviewList').innerHTML = state.steps.map((s, i) => {
+      const r = d[i] || {};
+      const res = r.result || 'open';
+      const stLabel = {ok:'✓ In Ordnung',defect:'✕ Mangel',na:'– N/A',open:'Offen'}[res];
+      const pillCls = {ok:'ok',defect:'bad',na:'',open:'warn'}[res];
+      const extra = [r.comment ? 'Mangel: ' + r.comment : '', r.workNote ? 'Arbeit: ' + r.workNote : '', (r.photos && r.photos.length) ? r.photos.length + ' Foto(s)' : ''].filter(Boolean).join(' · ');
+      return `<div class="item"><div><b>${i + 1}. ${esc(s[1])}</b><small>${esc(extra || 'Keine Zusatznotiz')}</small></div><div class="actions"><span class="pill ${pillCls}">${esc(stLabel)}</span><button type="button" class="ghost" data-edit-step="${i}">Ändern</button></div></div>`;
+    }).join('');
+  }
+
+  function saveReport() {
+    const d = draft();
+    const technician = $('reviewTech').value.trim() || 'Techniker';
+    const report = {
+      id: 'R' + Date.now(), machineId: activeMachine,
+      machineName: (state.machines.find(m => m.id === activeMachine) || {}).name || activeMachine,
+      templateId: state.activeTemplateId || '', templateTitle: $('workTemplate').textContent,
+      date: new Date().toISOString(), technician, generalNote: $('reviewNote').value,
+      steps: state.steps.map((s, i) => ({group: s[0], title: s[1], description: s[2], hint: s[3], result: (d[i] || {}).result || 'open', comment: (d[i] || {}).comment || '', workNote: (d[i] || {}).workNote || '', photos: (d[i] || {}).photos || []}))
+    };
+    state.reports.push(report);
+    delete state.drafts[activeMachine];
+    persist();
+    showAppBanner('Wartungsprotokoll in der Demo gespeichert.', 'ok');
+    go('technician');
+  }
+
+  function populateTemplateScopeSelect(selectedVal) {
+    const sel = $('templateScope');
+    if (!sel) return;
+    const spartenList = Array.isArray(state.sparten) ? state.sparten : DEFAULT_SPARTEN;
+    const baseOptions = [
+      { value: 'Alle Anlagen', label: 'Alle Anlagen' },
+      { value: 'Einzelne Anlage', label: 'Einzelne Anlage' }
+    ];
+    spartenList.forEach(sp => {
+      baseOptions.push({ value: 'Sparte: ' + sp, label: 'Sparte: ' + sp });
+    });
+    if (selectedVal && !baseOptions.some(o => o.value === selectedVal)) {
+      baseOptions.push({ value: selectedVal, label: selectedVal });
+    }
+    sel.innerHTML = baseOptions.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+    sel.value = selectedVal && baseOptions.some(o => o.value === selectedVal) ? selectedVal : 'Alle Anlagen';
+  }
+
+  function initPlanBuilder(tplToEdit) {
+    if (tplToEdit) {
+      editingTemplateId = tplToEdit.id;
+      planDraftSteps = tplToEdit.steps.map(x => [x[0] || 'Allgemein', x[1] || '', x[2] || '', x[3] || '', x[4] || '']);
+      $('templateTitle').value = tplToEdit.title || '';
+      $('templateInterval').value = tplToEdit.interval || 'Monatlich';
+      const normScope = (tplToEdit.scope === 'Alle Maschinen' || !tplToEdit.scope) ? 'Alle Anlagen' : tplToEdit.scope;
+      populateTemplateScopeSelect(normScope);
+      $('planEditorHeading').textContent = 'Wartungsplan bearbeiten';
+      $('planModeBadge').textContent = 'Bearbeitungsmodus: ' + (tplToEdit.title || '');
+      $('btnNewPlanReset').classList.remove('hidden');
+      $('saveTemplateBtn').textContent = 'Änderungen speichern';
+    } else {
+      editingTemplateId = null;
+      planDraftSteps = [['Allgemein', '', '', '', '']];
+      $('templateTitle').value = '';
+      populateTemplateScopeSelect('Alle Anlagen');
+      $('planEditorHeading').textContent = 'Wartungsplan erstellen';
+      $('planModeBadge').textContent = 'Neuer Wartungsplan';
+      $('btnNewPlanReset').classList.add('hidden');
+      $('saveTemplateBtn').textContent = 'Wartungsplan speichern';
+    }
+    renderPlanStepBuilder();
+  }
+
+  const collapsedPlanSteps = new Set();
+  function renderPlanStepBuilder() {
+    $('planStepBuilder').innerHTML = planDraftSteps.map((st, i) => {
+      const hasImg = Boolean(st[4]);
+      const isCollapsed = collapsedPlanSteps.has(i) && planDraftSteps.length > 1;
+      const areaLabel = st[0] || 'Allgemein';
+      const titleLabel = st[1] || 'Ohne Titel';
+      const hintSummary = (st[3] || '').trim() ? ` · Sollwert: ${st[3].trim()}` : '';
+      const photoSummary = hasImg ? ' · 📷 Foto' : '';
+      return `<div class="card step-builder-card ${isCollapsed ? 'is-collapsed' : ''}"><div class="step-builder-head"><div class="step-builder-title"><span class="step-area-badge">${esc(areaLabel)}</span><b>Schritt ${i + 1}: ${esc(titleLabel)}</b><span class="step-builder-summary">${esc(hintSummary + photoSummary)}</span></div><div class="actions"><button type="button" class="ghost" data-toggle-step-card="${i}">${isCollapsed ? 'Aufklappen' : 'Einklappen'}</button><button type="button" class="secondary" data-move-plan="${i}:-1" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="secondary" data-move-plan="${i}:1" ${i === planDraftSteps.length - 1 ? 'disabled' : ''}>↓</button><button type="button" class="danger" data-rm-plan="${i}">Entfernen</button></div></div><div class="step-builder-body"><label>Bereich / Gruppe</label><input data-plan-i="${i}" data-plan-f="0" value="${esc(st[0] || '')}" placeholder="z. B. COM oder Tray FT"><label>Titel des Wartungsschritts</label><input data-plan-i="${i}" data-plan-f="1" value="${esc(st[1] || '')}" placeholder="z. B. Zahnriemen prüfen"><label>Anweisung für Techniker</label><textarea data-plan-i="${i}" data-plan-f="2" placeholder="Was soll kontrolliert, gereinigt oder geschmiert werden?">${esc(st[2] || '')}</textarea><label>Hinweis / Sollwert (optional)</label><input data-plan-i="${i}" data-plan-f="3" value="${esc(st[3] || '')}" placeholder="z. B. Spannung 50 Hz"><label>Anleitungsfoto für diesen Schritt (optional)</label><div class="actions" style="margin-top:4px"><label for="guidePhotoInput_${i}" class="secondary" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:9px 13px;border-radius:10px;margin:0">${hasImg ? '📷 Anleitungsfoto ersetzen' : '📷 Anleitungsfoto aufnehmen'}</label><input id="guidePhotoInput_${i}" type="file" accept="image/*" capture="environment" data-guide-photo="${i}" style="display:none">${hasImg ? `<button type="button" class="danger" data-rm-guide="${i}">Foto löschen</button>` : ''}</div>${hasImg ? `<img src="${photoSrc(st[4])}" class="guide-thumb" alt="Anleitungsfoto Schritt ${i + 1}">` : ''}
+</div></div>`;
+    }).join('');
+  }
+
+  function collectPlanSteps() {
+    document.querySelectorAll('#planStepBuilder [data-plan-i]').forEach(el => {
+      const i = Number(el.dataset.planI), f = Number(el.dataset.planF);
+      if (planDraftSteps[i]) planDraftSteps[i][f] = el.value;
+    });
+  }
+
+  function saveMaintenanceTemplate() {
+    collectPlanSteps();
+    const title = $('templateTitle').value.trim();
+    if (!title) { showAppBanner('Bitte einen Namen für den Wartungsplan eingeben.', 'warn'); return; }
+    const cleanSteps = planDraftSteps.map(x => [x[0] || 'Allgemein', x[1] || 'Schritt', x[2] || '', x[3] || '', x[4] || '']);
+    if (editingTemplateId) {
+      const existing = state.maintenanceTemplates.find(t => t.id === editingTemplateId);
+      if (existing) {
+        existing.title = title;
+        existing.interval = $('templateInterval').value;
+        existing.scope = $('templateScope').value;
+        existing.steps = cleanSteps;
+        existing.version = (existing.version || 1) + 1;
+        state.activeTemplateId = existing.id;
+      }
+      showAppBanner('Wartungsplan wurde aktualisiert.', 'ok');
+    } else {
+      const item = {id: 'TPL' + Date.now(), title, interval: $('templateInterval').value, scope: $('templateScope').value, steps: cleanSteps, version: 1};
+      state.maintenanceTemplates.push(item);
+      state.activeTemplateId = item.id;
+      showAppBanner('Wartungsplan wurde gespeichert.', 'ok');
+    }
+    state.steps = cleanSteps.map(x => [...x]);
+    persist();
+    initPlanBuilder(null);
+    renderTemplateList();
+  }
+
+  function renderTemplateList() {
+    $('templateList').innerHTML = state.maintenanceTemplates.map(t => {
+      const sc = (!t.scope || t.scope === 'Alle Maschinen') ? 'Alle Anlagen' : t.scope;
+      return `<div class="item"><div><b>${esc(t.title)}</b><small>${esc(t.interval || 'Monatlich')} · ${esc(sc)} · ${t.steps.length} Schritte</small></div><div class="actions"><button type="button" class="secondary" data-edit-tpl="${esc(t.id)}">Bearbeiten</button><button type="button" class="secondary" data-dup-tpl="${esc(t.id)}">Kopieren</button><button type="button" class="danger" data-del-tpl="${esc(t.id)}">Löschen</button></div></div>`;
+    }).join('');
+  }
+
+  function renderSpartenBar() {
+    const bar = $('spartenFilterBar');
+    if (!bar) return;
+    const allSparten = ['ALLE'].concat(state.sparten || []);
+    bar.innerHTML = allSparten.map(sp => {
+      const count = sp === 'ALLE'
+        ? state.machines.length
+        : state.machines.filter(m => (m.sparte || '') === sp).length;
+      const label = sp === 'ALLE' ? `Alle Sparten (${count})` : `${sp} (${count})`;
+      const activeCls = selectedSparteFilter === sp ? 'active' : '';
+      return `<button type="button" class="sparten-btn ${activeCls}" data-filter-sparte="${esc(sp)}">${esc(label)}</button>`;
+    }).join('');
+  }
+
+  function renderMachines() {
+    renderSpartenBar();
+    const filtered = selectedSparteFilter === 'ALLE'
+      ? state.machines
+      : state.machines.filter(m => (m.sparte || '') === selectedSparteFilter);
+    if ($('spartenCountInfo')) {
+      $('spartenCountInfo').textContent = `${filtered.length} von ${state.machines.length} Anlagen angezeigt`;
+    }
+    $('machineRows').innerHTML = filtered.length ? filtered.map(m => {
+      const meta = getMachineMeta(m.id);
+      const statusText = meta.draftCount > 0
+        ? `<span class="pill warn">Entwurf (${meta.draftCount} bewertet)</span>`
+        : (meta.lastDefects.length > 0
+          ? `<span class="pill bad">${meta.lastDefects.length} Mangel gemeldet</span>`
+          : `<span class="pill ok">${esc(formatDate(meta.lastReport?.date))}</span>`);
+      const spOptions = (state.sparten || []).map(sp =>
+        `<option value="${esc(sp)}" ${(m.sparte || '') === sp ? 'selected' : ''}>${esc(sp)}</option>`
+      ).join('');
+      return `<tr><td><b>${esc(m.id)}</b></td><td><input data-rename-m="${esc(m.id)}" value="${esc(m.name)}"></td><td><select data-sparte-m="${esc(m.id)}">${spOptions}</select></td><td>${statusText}</td><td>${meta.lastReport ? `<button type="button" class="secondary" data-open-report="${esc(meta.lastReport.id)}">Protokoll</button>` : ''}</td></tr>`;
+    }).join('') : `<tr><td colspan="5" class="muted">Keine Anlagen in der Sparte „${esc(selectedSparteFilter)}“.</td></tr>`;
+  }
+
+  function renderHistory() {
+    const q = ($('reportSearch')?.value || '').toLowerCase();
+    const list = state.reports.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q)).slice().reverse();
+    $('reportList').innerHTML = list.length
+      ? list.map(r => {
+          const dCount = (r.steps || []).filter(s => s.result === 'defect').length;
+          return `<div class="item"><div><b>${esc(r.machineName || r.machineId)} (${esc(r.machineId)}) · ${esc(r.templateTitle || 'Wartung')}</b><small>${esc(r.technician || 'Techniker')} · ${esc(formatDate(r.date))}${dCount ? ` · ⚠️ ${dCount} Mängel` : ' · ✓ Ohne Mängel'}</small></div><div class="actions"><button type="button" class="primary" data-open-report="${esc(r.id)}">Öffnen / Drucken</button><button type="button" class="secondary" data-dl-rep="${esc(r.id)}">JSON</button></div></div>`;
+        }).join('')
+      : '<p class="muted">Keine Protokolle gefunden.</p>';
+  }
+
+  function openReportModal(reportId) {
+    const r = state.reports.find(x => x.id === reportId);
+    if (!r) return;
+    activeModalReport = r;
+    $('modalTitle').textContent = (r.machineName || r.machineId) + ' (' + r.machineId + ')';
+    $('modalMeta').textContent = `Plan: ${r.templateTitle || 'Standardwartung'} · Techniker: ${r.technician || 'Techniker'} · Datum: ${formatDate(r.date)}`;
+    const defects = (r.steps || []).filter(s => s.result === 'defect');
+    let html = '';
+    if (defects.length > 0) {
+      html += `<div class="defect-banner"><b>Festgestellte Mängel (${defects.length}):</b><ul style="margin:6px 0 0 18px;padding:0">${defects.map(d => `<li><b>${esc(d.title)}:</b> ${esc(d.comment || 'Ohne Kommentar')}</li>`).join('')}</ul></div>`;
+    }
+    if (r.generalNote) {
+      html += `<div class="notice" style="margin-bottom:12px"><b>Allgemeine Bemerkungen:</b> ${esc(r.generalNote)}</div>`;
+    }
+    html += `<div class="list">${(r.steps || []).map((s, idx) => {
+      const badge = {ok:'<span class="pill ok">✓ OK</span>',defect:'<span class="pill bad">✕ Mangel</span>',na:'<span class="pill">– N/A</span>',open:'<span class="pill warn">Offen</span>'}[s.result || 'open'];
+      const photosHtml = (s.photos && s.photos.length) ? `<div class="actions" style="margin-top:8px">${s.photos.map(src => `<img src="${photoSrc(src)}" style="width:110px;height:84px;object-fit:cover;border-radius:8px">`).join('')}</div>` : '';
+      return `<div class="item" style="display:block"><div class="row"><b>${idx + 1}. ${esc(s.title)}</b>${badge}</div>${s.comment ? `<div style="margin-top:6px;color:#ff9aa2"><b>Mangel:</b> ${esc(s.comment)}</div>` : ''}${s.workNote ? `<div class="muted" style="margin-top:4px"><b>Arbeit:</b> ${esc(s.workNote)}</div>` : ''}${photosHtml}</div>`;
+    }).join('')}</div>`;
+    $('modalBody').innerHTML = html;
+    $('reportModalBackdrop').classList.remove('hidden');
+  }
+
+  function closeReportModal() {
+    activeModalReport = null;
+    $('reportModalBackdrop').classList.add('hidden');
+  }
+
+  function renderLabels() {
+    $('qrGrid').innerHTML = state.machines.map(m => `<div class="qrlabel"><b>${esc(m.name)}</b><div class="muted">${esc(m.id)}</div><div class="qrbox"><canvas class="qr-canvas" data-qr-text="?machine=${esc(m.id)}"></canvas></div><div class="muted" style="font-size:11px"><code>?machine=${esc(m.id)}</code></div></div>`).join('');
+    document.querySelectorAll('#qrGrid canvas[data-qr-text]').forEach(c => drawQrOnCanvas(c, c.dataset.qrText));
+  }
+
+  let scanTimer = null;
+  function extractMachineIdFromQr(rawText) {
+    if (!rawText) return null;
+    const txt = String(rawText).trim();
+    const mParam = txt.match(/[?&]machine=([A-Za-z0-9_-]+)/i);
+    if (mParam) return mParam[1].toUpperCase();
+    const mCode = txt.match(/\b(M\d{2,})\b/i);
+    if (mCode) return mCode[1].toUpperCase();
+    return txt.toUpperCase();
+  }
+  async function scanLoop() {
+    if (!stream || !detector || !$('video')) return;
+    try {
+      if ($('video').readyState >= 2) {
+        const codes = await detector.detect($('video'));
+        if (codes && codes.length > 0) {
+          const detectedId = extractMachineIdFromQr(codes[0].rawValue);
+          const matched = state.machines.find(m => m.id.toUpperCase() === detectedId);
+          if (matched) {
+            stopScanner();
+            beginMaintenance(matched.id);
+            return;
+          } else {
+            $('scanStatus').textContent = 'QR erkannt (' + (codes[0].rawValue || '') + ') – Anlage nicht in Liste.';
+          }
+        }
+      }
+    } catch (e) {}
+    scanTimer = setTimeout(scanLoop, 280);
+  }
+  async function openScanner() {
+    $('scanner').classList.remove('hidden');
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('scanStatus').textContent = 'Kamera-QR wird auf diesem Gerät nicht direkt unterstützt. Wähle einfach unten die Anlage aus.';
+      return;
+    }
+    try {
+      $('scanStatus').textContent = 'Kamera wird gestartet …';
+      detector = new BarcodeDetector({formats: ['qr_code']});
+      stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}});
+      $('video').srcObject = stream;
+      await $('video').play();
+      $('scanStatus').textContent = 'Halte den QR-Code vor die Kamera …';
+      scanLoop();
+    } catch {
+      $('scanStatus').textContent = 'Kamerazugriff nicht erlaubt oder nicht verfügbar. Wähle unten die Anlage aus.';
+    }
+  }
+  function stopScanner() {
+    if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    $('scanner').classList.add('hidden');
+  }
+
+  $('btnEnterTech').addEventListener('click', enterTechnician);
+  $('btnLoginTeamlead').addEventListener('click', enterTeamleadDemo);
+  $('logoutButton').addEventListener('click', logout);
+  $('btnResetDemoData').addEventListener('click', () => {
+    state = buildInitialDemoState();
+    persist();
+    fillSelects();
+    renderTechMachineQuickList();
+    if (currentRole === 'teamlead') renderDashboard();
+    showAppBanner('Demo-Daten wurden auf den Ausgangszustand zurückgesetzt.', 'ok');
+  });
+
+  $('btnOpenScanner').addEventListener('click', openScanner);
+  $('btnStopScanner').addEventListener('click', stopScanner);
+  if ($('btnToggleAllMachines')) $('btnToggleAllMachines').addEventListener('click', () => { showAllTechMachines = !showAllTechMachines; renderTechMachineQuickList(); });
+  if ($('btnToggleStepOverview')) $('btnToggleStepOverview').addEventListener('click', () => {
+    const panel = $('stepOverviewPanel');
+    panel.classList.toggle('hidden');
+    $('btnToggleStepOverview').textContent = panel.classList.contains('hidden') ? '☰ Alle Schritte anzeigen' : '✕ Schnellübersicht ausblenden';
+    renderStepOverview();
+  });
+  $('techMachine').addEventListener('change', () => { renderTechnicianTemplates(); updateDraftNotice(); });
+  $('btnBeginMaintenance').addEventListener('click', () => beginMaintenance());
+  $('backStep').addEventListener('click', () => moveStep(-1));
+  $('nextStep').addEventListener('click', () => moveStep(1));
+  $('btnReviewMaint').addEventListener('click', reviewMaintenance);
+  $('btnLeaveWork').addEventListener('click', () => { saveDraftStep(); go('technician'); });
+  if ($('btnDiscardDraft')) $('btnDiscardDraft').addEventListener('click', () => {
+    const mid = $('techMachine').value;
+    if (!mid || !state.drafts[mid]) return;
+    if ($('draftDiscardConfirm')) $('draftDiscardConfirm').classList.remove('hidden');
+  });
+  if ($('btnCancelDiscardDraft')) $('btnCancelDiscardDraft').addEventListener('click', () => {
+    if ($('draftDiscardConfirm')) $('draftDiscardConfirm').classList.add('hidden');
+  });
+  if ($('btnConfirmDiscardDraft')) $('btnConfirmDiscardDraft').addEventListener('click', () => {
+    const mid = $('techMachine').value;
+    if (!mid || !state.drafts[mid]) return;
+    delete state.drafts[mid];
+    persist();
+    if ($('draftDiscardConfirm')) $('draftDiscardConfirm').classList.add('hidden');
+    updateDraftNotice();
+    renderTechMachineQuickList();
+    showAppBanner('Entwurf für Anlage ' + mid + ' wurde verworfen.', 'ok');
+  });
+  if ($('btnUndoStep')) $('btnUndoStep').addEventListener('click', () => {
+    const banner = $('undoStepBanner');
+    if (!banner || !banner.dataset.undoStep) return;
+    const uIdx = Number(banner.dataset.undoStep);
+    let prevRec = {result: 'open', comment: '', workNote: '', photos: []};
+    try { prevRec = JSON.parse(banner.dataset.undoPrev || '{}'); } catch (e) {}
+    const d = draft();
+    d[uIdx] = prevRec;
+    state.drafts[activeMachine] = d;
+    persist();
+    banner.classList.add('hidden');
+    stepIndex = uIdx;
+    renderStep();
+  });
+  $('btnBackToSteps').addEventListener('click', () => { $('techReview').classList.add('hidden'); $('techWork').classList.remove('hidden'); renderStep(); });
+  $('btnSaveReport').addEventListener('click', saveReport);
+  $('btnAddPlanStep').addEventListener('click', () => { collectPlanSteps(); planDraftSteps.push(['Allgemein', '', '', '', '']); renderPlanStepBuilder(); });
+  $('btnNewPlanReset').addEventListener('click', () => initPlanBuilder(null));
+  $('saveTemplateBtn').addEventListener('click', saveMaintenanceTemplate);
+  if ($('btnAddSparte')) {
+    $('btnAddSparte').addEventListener('click', () => {
+      const inp = $('newSparteInput');
+      const val = (inp && inp.value || '').trim();
+      if (!val) {
+        showAppBanner('Bitte einen Namen für die Sparte eingeben (z. B. COMs, DePal, RFZ).', 'warn');
+        if (inp) inp.focus();
+        return;
+      }
+      if (!Array.isArray(state.sparten)) state.sparten = DEFAULT_SPARTEN.slice();
+      if (!state.sparten.some(s => s.toLowerCase() === val.toLowerCase())) {
+        state.sparten.push(val);
+        persist();
+      }
+      selectedSparteFilter = val;
+      if (inp) inp.value = '';
+      populateTemplateScopeSelect($('templateScope') ? $('templateScope').value : 'Alle Anlagen');
+      renderMachines();
+      showAppBanner(`Sparte „${val}“ hinzugefügt.`, 'ok');
+    });
+  }
+  $('btnResetMachines').addEventListener('click', () => {
+    state.sparten = DEFAULT_SPARTEN.slice();
+    selectedSparteFilter = 'ALLE';
+    state.machines = Array.from({length: 14}, (_, i) => ({
+      id: 'M' + String(i + 1).padStart(2, '0'),
+      name: 'Anlage ' + String(i + 1).padStart(2, '0'),
+      sparte: defaultSparteForIndex(i)
+    }));
+    persist();
+    renderMachines();
+  });
+  $('btnPrintHistory').addEventListener('click', () => window.print());
+  $('btnExportReports').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state.reports, null, 2)], {type: 'application/json'})); a.download = 'protokolle.json'; a.click(); });
+  $('btnPrintLabels').addEventListener('click', () => window.print());
+  $('btnCloseModal').addEventListener('click', closeReportModal);
+  $('reportModalBackdrop').addEventListener('click', e => { if (e.target === $('reportModalBackdrop')) closeReportModal(); });
+  $('btnPrintModal').addEventListener('click', () => window.print());
+  $('btnDownloadModalJson').addEventListener('click', () => {
+    if (!activeModalReport) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(activeModalReport, null, 2)], {type: 'application/json'}));
+    a.download = activeModalReport.id + '.json';
+    a.click();
+  });
+  $('reportSearch').addEventListener('input', renderHistory);
+  $('stepComment').addEventListener('input', saveDraftStep);
+  $('stepWorkNote').addEventListener('input', saveDraftStep);
+  $('stepGuideImg').addEventListener('click', () => {
+    if (!$('stepGuideImg').src) return;
+    $('modalTitle').textContent = 'Anleitungsfoto · ' + ($('stepTitle').textContent || 'Wartungsschritt');
+    $('modalMeta').textContent = ($('workMachine').textContent || '') + ' · ' + ($('stepGroup').textContent || '');
+    $('modalBody').innerHTML = `<img src="${$('stepGuideImg').src}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#09111a">`;
+    $('reportModalBackdrop').classList.remove('hidden');
+  });
+  $('stepPhotos').addEventListener('change', async e => {
+    for (const f of [...e.target.files]) {
+      const dataUrl = await compressImageFile(f, 1200, 0.78);
+      if (dataUrl) {
+        photoDraft.push(dataUrl);
+        renderPhotoPreview();
+        saveDraftStep();
+      }
+    }
+    e.target.value = '';
+  });
+
+  document.addEventListener('click', e => {
+    const presetBtn = e.target.closest('[data-defect-preset]');
+    if (presetBtn) {
+      const phrase = presetBtn.dataset.defectPreset || '';
+      const cur = $('stepComment').value.trim();
+      if (!cur) {
+        $('stepComment').value = phrase;
+      } else if (!cur.toLowerCase().includes(phrase.toLowerCase())) {
+        $('stepComment').value = cur + ', ' + phrase;
+      }
+      saveDraftStep();
+      $('stepComment').focus();
+      return;
+    }
+    const ampelBtn = e.target.closest('[data-ampel]');
+    if (ampelBtn) {
+      const val = ampelBtn.dataset.ampel;
+      const current = $('stepResult').value;
+      const nextVal = current === val ? 'open' : val;
+      const prevStep = stepIndex;
+      const prevRecord = Object.assign({}, draft()[prevStep] || {});
+      syncAmpelUI(nextVal);
+      saveDraftStep();
+      if (nextVal === 'ok') {
+        setTimeout(() => {
+          if (stepIndex < state.steps.length - 1) {
+            stepIndex += 1;
+            renderStep();
+            if ($('undoStepBanner') && $('undoStepText')) {
+              $('undoStepBanner').dataset.undoStep = String(prevStep);
+              $('undoStepBanner').dataset.undoPrev = JSON.stringify(prevRecord);
+              $('undoStepText').textContent = `Schritt ${prevStep + 1} als „In Ordnung“ gespeichert.`;
+              $('undoStepBanner').classList.remove('hidden');
+            }
+          } else {
+            reviewMaintenance();
+          }
+        }, 120);
+      } else if ($('undoStepBanner')) {
+        $('undoStepBanner').classList.add('hidden');
+      }
+      return;
+    }
+    const quickStart = e.target.closest('[data-quick-start]');
+    if (quickStart) { beginMaintenance(quickStart.dataset.quickStart); return; }
+    const toggleDef = e.target.closest('[data-toggle-defect]');
+    if (toggleDef) {
+      const [repId, sIdxStr] = toggleDef.dataset.toggleDefect.split('::');
+      const cur = getDefectStatus(repId, Number(sIdxStr));
+      setDefectStatus(repId, Number(sIdxStr), cur === 'resolved' ? 'open' : 'resolved');
+      renderDashboard();
+      return;
+    }
+    const spFilterBtn = e.target.closest('[data-filter-sparte]');
+    if (spFilterBtn) {
+      selectedSparteFilter = spFilterBtn.dataset.filterSparte || 'ALLE';
+      renderMachines();
+      return;
+    }
+    const openRep = e.target.closest('[data-open-report]');
+    if (openRep) { openReportModal(openRep.dataset.openReport); return; }
+    const navBtn = e.target.closest('nav button[data-view]');
+    if (navBtn) { go(navBtn.dataset.view); return; }
+    const goBtn = e.target.closest('[data-go]');
+    if (goBtn) { go(goBtn.dataset.go); return; }
+    const jumpStep = e.target.closest('[data-jump-step]');
+    if (jumpStep) {
+      if ($('stepResult').value === 'defect' && !$('stepComment').value.trim()) {
+        showAppBanner('Bitte bei „Mangel“ kurz beschreiben, was festgestellt wurde.', 'warn');
+        $('stepComment').focus();
+        return;
+      }
+      saveDraftStep();
+      stepIndex = Number(jumpStep.dataset.jumpStep);
+      renderStep();
+      return;
+    }
+    const editStep = e.target.closest('[data-edit-step]');
+    if (editStep) { stepIndex = Number(editStep.dataset.editStep); $('techReview').classList.add('hidden'); $('techWork').classList.remove('hidden'); renderStep(); return; }
+    const toggleCard = e.target.closest('[data-toggle-step-card]');
+    if (toggleCard) {
+      collectPlanSteps();
+      const idx = Number(toggleCard.dataset.toggleStepCard);
+      if (collapsedPlanSteps.has(idx)) collapsedPlanSteps.delete(idx);
+      else collapsedPlanSteps.add(idx);
+      renderPlanStepBuilder();
+      return;
+    }
+    const rmPhoto = e.target.closest('[data-rm-photo]');
+    if (rmPhoto) { photoDraft.splice(Number(rmPhoto.dataset.rmPhoto), 1); renderPhotoPreview(); saveDraftStep(); return; }
+    const movePlan = e.target.closest('[data-move-plan]');
+    if (movePlan) {
+      collectPlanSteps();
+      const [idxStr, dirStr] = movePlan.dataset.movePlan.split(':');
+      const idx = Number(idxStr), dir = Number(dirStr), target = idx + dir;
+      if (target >= 0 && target < planDraftSteps.length) {
+        const tmp = planDraftSteps[idx];
+        planDraftSteps[idx] = planDraftSteps[target];
+        planDraftSteps[target] = tmp;
+        renderPlanStepBuilder();
+      }
+      return;
+    }
+    const rmGuide = e.target.closest('[data-rm-guide]');
+    if (rmGuide) {
+      collectPlanSteps();
+      const idx = Number(rmGuide.dataset.rmGuide);
+      if (planDraftSteps[idx]) { planDraftSteps[idx][4] = ''; renderPlanStepBuilder(); }
+      return;
+    }
+    const rmPlan = e.target.closest('[data-rm-plan]');
+    if (rmPlan) { collectPlanSteps(); if (planDraftSteps.length > 1) { planDraftSteps.splice(Number(rmPlan.dataset.rmPlan), 1); renderPlanStepBuilder(); } return; }
+    const editTpl = e.target.closest('[data-edit-tpl]');
+    if (editTpl) {
+      const t = state.maintenanceTemplates.find(x => x.id === editTpl.dataset.editTpl);
+      if (t) { initPlanBuilder(t); $('templateTitle').scrollIntoView({behavior:'smooth'}); }
+      return;
+    }
+    const dupTpl = e.target.closest('[data-dup-tpl]');
+    if (dupTpl) {
+      const t = state.maintenanceTemplates.find(x => x.id === dupTpl.dataset.dupTpl);
+      if (t) {
+        const copy = {id: 'TPL' + Date.now(), title: t.title + ' (Kopie)', interval: t.interval || 'Monatlich', scope: t.scope || 'Alle Maschinen', steps: t.steps.map(x => [...x]), version: 1};
+        state.maintenanceTemplates.push(copy);
+        persist();
+        renderTemplateList();
+      }
+      return;
+    }
+    const delTpl = e.target.closest('[data-del-tpl]');
+    if (delTpl && state.maintenanceTemplates.length > 1) {
+      if (editingTemplateId === delTpl.dataset.delTpl) initPlanBuilder(null);
+      state.maintenanceTemplates = state.maintenanceTemplates.filter(x => x.id !== delTpl.dataset.delTpl);
+      persist();
+      renderTemplateList();
+      return;
+    }
+    const dlRep = e.target.closest('[data-dl-rep]');
+    if (dlRep) { const rep = state.reports.find(x => x.id === dlRep.dataset.dlRep); if (rep) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(rep, null, 2)], {type: 'application/json'})); a.download = rep.id + '.json'; a.click(); } }
+  });
+
+  document.addEventListener('change', e => {
+    const spSel = e.target.closest('[data-sparte-m]');
+    if (spSel) {
+      const m = state.machines.find(x => x.id === spSel.dataset.sparteM);
+      if (m) {
+        m.sparte = spSel.value;
+        persist();
+        renderSpartenBar();
+      }
+      return;
+    }
+    const ren = e.target.closest('[data-rename-m]');
+    if (ren) { const m = state.machines.find(x => x.id === ren.dataset.renameM); if (m) { m.name = ren.value; persist(); } }
+    const guideInp = e.target.closest('[data-guide-photo]');
+    if (guideInp && guideInp.files && guideInp.files[0]) {
+      collectPlanSteps();
+      const idx = Number(guideInp.dataset.guidePhoto);
+      compressImageFile(guideInp.files[0], 1200, 0.78).then(compressed => {
+        if (planDraftSteps[idx] && compressed) {
+          planDraftSteps[idx][4] = compressed;
+          renderPlanStepBuilder();
+        }
+      });
+    }
+  });
+
+  function parseChecklistTextToSteps(rawText) {
+    const lines = String(rawText || '')
+      .split(/\r?\n/)
+      .map(l => l.replace(/^\s*(?:[-•*▪◦]+|\d+[.)\]]|[A-Za-z][.)])\s*/, '').trim())
+      .filter(l => l.length >= 2);
+    return lines.map(line => {
+      if (line.includes('|')) {
+        const parts = line.split('|').map(p => p.trim());
+        return [
+          parts[0] || 'Allgemein',
+          parts[1] || parts[0] || 'Wartungsschritt',
+          parts[2] || parts[1] || 'Kontrolle durchführen.',
+          parts[3] || '',
+          ''
+        ];
+      }
+      const colonMatch = line.match(/^([A-Za-zÄÖÜäöü0-9 /+-]{2,14}):\s*(.+)$/);
+      if (colonMatch) {
+        const area = colonMatch[1].trim();
+        const rest = colonMatch[2].trim();
+        const shortTitle = rest.length > 52 ? rest.slice(0, 49).trim() + '…' : rest;
+        return [area, shortTitle, rest, '', ''];
+      }
+      const shortTitle = line.length > 52 ? line.slice(0, 49).trim() + '…' : line;
+      return ['Allgemein', shortTitle, line, '', ''];
+    });
+  }
+
+  function applyImportedSteps(newSteps, replaceEmptyOnly) {
+    if (!Array.isArray(newSteps) || !newSteps.length) return 0;
+    collectPlanSteps();
+    const hasOnlyEmptyFirst = planDraftSteps.length === 1 &&
+      !(planDraftSteps[0][1] || '').trim() &&
+      !(planDraftSteps[0][2] || '').trim();
+    if (replaceEmptyOnly && hasOnlyEmptyFirst) {
+      planDraftSteps = newSteps.map(s => [...s]);
+    } else {
+      planDraftSteps = planDraftSteps.concat(newSteps.map(s => [...s]));
+    }
+    renderPlanStepBuilder();
+    return newSteps.length;
+  }
+
+  async function detectLinesFromChecklistImage(file) {
+    const statusEl = $('checklistScanStatus');
+    const prevWrap = $('checklistPhotoPreviewWrap');
+    const prevImg = $('checklistPhotoPreview');
+    const dataUrl = await compressImageFile(file, 1600, 0.85);
+    if (dataUrl && prevImg && prevWrap) {
+      prevImg.src = dataUrl;
+      prevWrap.classList.remove('hidden');
+    }
+
+    if ('TextDetector' in window) {
+      try {
+        if (statusEl) statusEl.textContent = 'Analysiere fotografierte Checkliste …';
+        const td = new window.TextDetector();
+        const imgObj = new Image();
+        await new Promise((res, rej) => {
+          imgObj.onload = res;
+          imgObj.onerror = rej;
+          imgObj.src = dataUrl;
+        });
+        const blocks = await td.detect(imgObj);
+        if (Array.isArray(blocks) && blocks.length > 0) {
+          const sorted = blocks.slice().sort((a, b) => {
+            const ay = a.boundingBox ? a.boundingBox.top : 0;
+            const by = b.boundingBox ? b.boundingBox.top : 0;
+            if (Math.abs(ay - by) > 14) return ay - by;
+            const ax = a.boundingBox ? a.boundingBox.left : 0;
+            const bx = b.boundingBox ? b.boundingBox.left : 0;
+            return ax - bx;
+          });
+          const merged = [];
+          sorted.forEach(blk => {
+            const txt = (blk.rawValue || '').trim();
+            if (!txt) return;
+            const top = blk.boundingBox ? blk.boundingBox.top : null;
+            const last = merged[merged.length - 1];
+            if (last && top !== null && last.top !== null && Math.abs(top - last.top) <= 14) {
+              last.text += ' ' + txt;
+            } else {
+              merged.push({ top, text: txt });
+            }
+          });
+          const lines = merged.map(x => x.text.trim()).filter(Boolean);
+          if (lines.length > 0) {
+            if ($('checklistPasteText')) $('checklistPasteText').value = lines.join('\n');
+            if (statusEl) statusEl.textContent = `✅ ${lines.length} Checklisten-Zeilen erkannt.`;
+            return lines;
+          }
+        }
+      } catch (e) {}
+    }
+
+    try {
+      if (statusEl) statusEl.textContent = 'Erkenne Zeilenstruktur der fotografierten Checkliste …';
+      const imgObj = new Image();
+      await new Promise((res, rej) => {
+        imgObj.onload = res;
+        imgObj.onerror = rej;
+        imgObj.src = dataUrl;
+      });
+      const w = Math.min(900, imgObj.width || 900);
+      const h = Math.max(1, Math.round((imgObj.height || 600) * (w / (imgObj.width || 900))));
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(imgObj, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+      const rowCounts = new Array(h).fill(0);
+      for (let y = 0; y < h; y++) {
+        let dark = 0;
+        for (let x = Math.floor(w * 0.04); x < Math.floor(w * 0.96); x += 2) {
+          const idx = (y * w + x) * 4;
+          const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+          if (lum < 125) dark++;
+        }
+        rowCounts[y] = dark;
+      }
+      const bands = [];
+      let inBand = false, startY = 0;
+      const threshold = Math.max(8, Math.floor((w * 0.92) / 2 * 0.03));
+      for (let y = 0; y < h; y++) {
+        if (rowCounts[y] >= threshold && !inBand) {
+          inBand = true;
+          startY = y;
+        } else if (rowCounts[y] < threshold && inBand) {
+          if (y - startY >= 8) bands.push([startY, y]);
+          inBand = false;
+        }
+      }
+      if (inBand && h - startY >= 8) bands.push([startY, h]);
+
+      const detected = bands.map((b, idx) =>
+        `Prüfpunkt ${idx + 1} (Foto-Zeile ${b[0] + 1}–${b[1]}) | Sicht- & Funktionsprüfung laut Papier-Checkliste | Zustand prüfen und dokumentieren`
+      );
+      if ($('checklistPasteText') && detected.length) {
+        $('checklistPasteText').value = detected.join('\n');
+      }
+      if (statusEl) {
+        statusEl.textContent = detected.length
+          ? `📷 ${detected.length} Zeilenbereiche auf dem Foto erkannt – Texte im Feld oben bei Bedarf kurz anpassen und übernehmen.`
+          : '⚠️ Keine klaren Zeilen erkannt. Bitte Text oben einfügen oder ein schärferes Foto aufnehmen.';
+      }
+      return detected;
+    } catch (err) {
+      if (statusEl) statusEl.textContent = '⚠️ Foto konnte nicht analysiert werden. Bitte Text oben einfügen.';
+      return [];
+    }
+  }
+
+  if ($('btnParseChecklistText')) {
+    $('btnParseChecklistText').addEventListener('click', () => {
+      const raw = ($('checklistPasteText') && $('checklistPasteText').value) || '';
+      const parsed = parseChecklistTextToSteps(raw);
+      if (!parsed.length) {
+        showAppBanner('Bitte zuerst Checklisten-Zeilen in das Textfeld einfügen.', 'warn');
+        return;
+      }
+      const added = applyImportedSteps(parsed, true);
+      if ($('checklistScanStatus')) {
+        $('checklistScanStatus').textContent = `✅ ${added} Wartungsschritte in den Plan-Editor übernommen.`;
+      }
+    });
+  }
+
+  if ($('checklistPhotoInput')) {
+    $('checklistPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      await detectLinesFromChecklistImage(file);
+      e.target.value = '';
+    });
+  }
+
+  if ($('btnCreatePlanFromChecklist')) {
+    $('btnCreatePlanFromChecklist').addEventListener('click', () => {
+      const raw = ($('checklistPasteText') && $('checklistPasteText').value) || '';
+      const parsed = parseChecklistTextToSteps(raw);
+      if (!parsed.length) {
+        showAppBanner('Bitte zuerst eine Checkliste fotografieren oder Zeilen einfügen.', 'warn');
+        return;
+      }
+      const titleInput = $('templateTitle');
+      const autoTitle = (titleInput && titleInput.value.trim())
+        ? titleInput.value.trim()
+        : ('Checkliste ' + new Date().toLocaleDateString('de-CH'));
+      if (titleInput) titleInput.value = autoTitle;
+      editingTemplateId = null;
+      planDraftSteps = parsed.map(s => [...s]);
+      renderPlanStepBuilder();
+      saveMaintenanceTemplate();
+    });
+  }
+
+  fillSelects();
+  renderTechMachineQuickList();
+})();
+</script>
+</body></html>
